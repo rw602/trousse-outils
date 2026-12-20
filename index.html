@@ -253,6 +253,26 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .call li:last-child{border-bottom:0}.call li.past{opacity:.5}.call li.cur{background:light-dark(#dce9f8,#1c2b40)}
 .call li b{font-weight:700}.call li small{color:var(--mut);font-size:13px;white-space:nowrap}
 .call li .d{font-variant-numeric:tabular-nums}
+.tl{position:relative;height:26px;border-radius:13px;background:light-dark(#e7edf5,#1f2733);overflow:hidden}
+.tl .v{position:absolute;top:0;bottom:0;background:light-dark(#9fc0ea,#35588a)}
+.tl .p{position:absolute;top:0;bottom:0;left:0;background:light-dark(rgba(29,79,145,.28),rgba(134,174,232,.25))}
+.tl .n{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:#d92d20;border-radius:2px}
+.tlm{position:relative;height:16px;font-size:11px;color:var(--mut);margin-top:4px}.tlm span{position:absolute;transform:translateX(-50%)}
+.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mo{background:var(--pan);border-radius:14px;padding:10px 8px 8px}
+.mo h3{margin:0 0 6px 4px;font-size:15px;text-transform:capitalize}
+.mg{display:grid;grid-template-columns:14px repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:12px}
+.mg.noab{grid-template-columns:repeat(7,minmax(0,1fr))}
+.mg .wd{color:var(--mut);font-weight:700;font-size:10px;padding-bottom:2px}
+.mg .ab{color:light-dark(#1d4f91,#86aee8);font-size:10px;font-weight:800;align-self:center}
+.mg i{font-style:normal;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-variant-numeric:tabular-nums;line-height:1}
+.mg i.we{color:var(--mut)}
+.mg i.vac{background:light-dark(#cddff6,#2a4469);color:var(--ink)}
+.mg i.fer{color:light-dark(#b42318,#f97066);font-weight:800}
+.mg i.pay{background:light-dark(#f5a524,#c98012);color:#1a1300;font-weight:800}
+.mg i.tod{box-shadow:0 0 0 2px #d92d20;font-weight:800}
+.lgd{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mut);align-items:center}
+.lgd span{display:inline-flex;align-items:center;gap:6px}.lgd i{width:16px;height:16px;border-radius:5px;display:inline-block;font-style:normal;font-size:10px;font-weight:800;text-align:center;line-height:16px}
 .thm .b{gap:8px}.thm svg{width:20px;height:20px}
 .tt-leg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--mut);margin:8px 0 0}
 @media(max-width:720px){.tt{grid-template-columns:42px minmax(0,1fr)}.tt>.c:not(.sel){display:none}.tt-pick{display:flex}.tt-pick .b{flex:1;padding:0 4px}}
@@ -1262,29 +1282,51 @@ const zVac=z=>VAC.filter(v=>v[3].includes(z)).map(([k,a,r])=>({k,a:pd(a),r:r?pd(
 function vacNow(z,t=new Date()){const L=zVac(z);return{cur:L.find(v=>dd(t,v.a)>=0&&(!v.r||dd(v.r,t)>0)),next:L.find(v=>dd(v.a,t)>0)}}
 const zName=z=>z==='K'?'Corse':'Zone '+z;
 const sh={weekday:'short',day:'numeric',month:'short'};
-function renderCal(){const v=$('#v-calendrier'),P=S.prefs,t=new Date(),z=P.zone;
+let calY=null;
+function vacOf(L,d){return L.find(v=>dd(d,v.a)>=0&&(v.r?dd(v.r,d)>0:d.getMonth()<8))}
+function renderCal(){const v=$('#v-calendrier'),P=S.prefs,t=new Date(),z=P.zone,L=z?zVac(z):[];
   const zseg=`<div class="seg" role="group" aria-label="Zone de vacances">${[['A','Zone A'],['B','Zone B'],['C','Zone C'],['K','Corse']].map(([k,l])=>`<button class="b${z===k?' on':''}" data-zone="${k}" aria-pressed="${z===k}">${l}</button>`).join('')}</div>`;
+  const ab=S.slots.some(x=>x.sem&&x.sem!=='toutes'),showPay=P.paie!==false;
   let h=`<div class="cal"><a class="back" href="#accueil">‹ Menu principal</a><h1 class="ttl">Calendrier</h1>`;
-  // résumé du jour
-  const rows=[],ab=S.slots.some(x=>x.sem&&x.sem!=='toutes');let inVac=false;
+  // résumé
+  const rows=[];let inVac=false;
   if(z){const{cur,next}=vacNow(z,t);if(cur){inVac=true;rows.push(`<b>${VN[cur.k][0]}</b>${cur.r?` · reprise ${fdl(cur.r)}`:''}`)}else if(next){const n=dd(next.a,t);rows.push(`<b>${VN[next.k][0]}</b> ${n===1?'demain':'dans '+n+' jours'} <span class="mut">(${fdl(next.a,{day:'numeric',month:'long'})})</span>`)}}
   if(ab&&!inVac){const wd=t.getDay()%6===0,ref=new Date(t);if(wd)ref.setDate(ref.getDate()+(t.getDay()===6?2:1));rows.unshift(wd?`Semaine prochaine : <b>${weekType(ref)}</b>`:`<b>${wl(weekType(ref))}</b>`)}
-  if(P.paie!==false){const p=nextPay(t);if(p){const n=dd(p.d,t);rows.push(`Paie : <b>${n===0?"aujourd'hui":fdl(p.d)}</b>${n>0?` <span class="mut">(dans ${n} jour${n>1?'s':''})</span>`:''}`)}}
+  if(showPay){const p=nextPay(t);if(p){const n=dd(p.d,t);rows.push(`Paie : <b>${n===0?"aujourd'hui":fdl(p.d)}</b>${n>0?` <span class="mut">(dans ${n} jour${n>1?'s':''})</span>`:''}`)}}
   h+=`<div class="card"><p style="margin:0;font-size:15px;color:var(--mut)">${fdl(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>${rows.map(r=>`<p style="margin:0;font-size:17px">${r}</p>`).join('')}</div>`;
   if(!z)h+=`<div class="card"><p style="margin:0">Zone de vacances scolaires :</p>${zseg}</div>`;
-  else{const L=zVac(z),{cur}=vacNow(z,t),yr=x=>x.a.getMonth()>=7?x.a.getFullYear():x.a.getFullYear()-1,yrs=[...new Set(L.map(yr))];
-    yrs.forEach(y=>{const ls=L.filter(x=>yr(x)===y);
-      h+=`<h2 style="font-size:20px;margin:6px 0 0">Vacances ${y}-${y+1} · ${zName(z)}</h2><ul class="call">${ls.map(x=>{const past=x.r?dd(t,x.r)>=0:false,isC=x===cur,n=dd(x.a,t);
-        return `<li class="${past?'past':''}${isC?' cur':''}"><span><b>${VN[x.k][0]}</b><br><span class="d">${x.r?`du ${fdl(x.a,{day:'numeric',month:'long'})} au ${fdl(x.r,{day:'numeric',month:'long'})} (reprise ${fdl(x.r,{weekday:'long'})})`:`à partir du ${fdl(x.a,{day:'numeric',month:'long'})}`}</span></span><small>${isC?'en cours':past?'':n===1?'demain':'dans '+n+' j'}</small></li>`}).join('')}</ul>`});
-    h+=`<p class="mut" style="margin:0;font-size:13px">Dates des arrêtés fixant le calendrier scolaire. Le départ a lieu après les cours du jour qui précède.</p>`}
-  if(P.paie!==false){const ms=[];for(let i=-1;i<12;i++){const y=t.getFullYear()+Math.floor((t.getMonth()+i)/12),m=((t.getMonth()+i)%12+12)%12;ms.push(payDate(y,m))}
-    const nx=nextPay(t);
-    h+=`<h2 style="font-size:20px;margin:6px 0 0">Jours de paie</h2><ul class="call">${ms.map(p=>{const past=dd(t,p.d)>0,isN=nx&&+p.d===+nx.d,n=dd(p.d,t);
-      return `<li class="${past?'past':''}${isN?' cur':''}"><span class="d">${fdl(p.d)} ${p.d.getFullYear()}${p.est?' <span class="mut">(estimation)</span>':''}</span><small>${isN?(n===0?"aujourd'hui":'dans '+n+' j'):''}</small></li>`}).join('')}</ul>
-    <p class="mut" style="margin:0;font-size:13px">Dates prévisionnelles de versement du traitement des agents de l'État. Le crédit sur le compte peut prendre un jour de plus selon la banque.</p>`}
-  h+=`<h2 style="font-size:20px;margin:10px 0 0">Réglages</h2><div class="card">${z?`<p style="margin:0">Zone de vacances scolaires :</p>${zseg}`:''}<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-a="paie" ${P.paie!==false?'checked':''}>Afficher les jours de paie (agents de l'État)</label></div>`;
+  // année scolaire affichée
+  const syOf=d=>d.getMonth()>=7?d.getFullYear():d.getFullYear()-1,cy=syOf(t);
+  const yrs=[...new Set([cy].concat(L.map(x=>syOf(x.a))))].filter(y=>y>=cy).sort();
+  if(!yrs.includes(calY))calY=cy;const Y=calY;
+  if(yrs.length>1)h+=`<div class="seg" role="group" aria-label="Année scolaire" style="align-self:flex-start">${yrs.map(y=>`<button class="b${y===Y?' on':''}" data-cy="${y}">${y}-${y+1}</button>`).join('')}</div>`;
+  // frise de l'année
+  if(z){const prevEte=L.find(x=>x.k==='ete'&&x.r&&syOf(x.r)===Y),ete=L.find(x=>x.k==='ete'&&syOf(x.a)===Y);
+    const t0=prevEte?prevEte.r:new Date(Y,8,1),t1=ete?ete.a:new Date(Y+1,6,4),tot=dd(t1,t0),pc=d=>Math.max(0,Math.min(100,dd(d,t0)/tot*100));
+    const vs=L.filter(x=>x.k!=='ete'&&dd(x.a,t0)>=0&&dd(t1,x.a)>0);
+    let left='';if(dd(t,t0)>=0&&dd(t1,t)>0){let n=0;const d=new Date(t);d.setDate(d.getDate()-((d.getDay()+6)%7));for(;dd(t1,d)>0;d.setDate(d.getDate()+7)){let sc=false;for(let i=0;i<5;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(dd(x,t)>=0&&dd(t1,x)>0&&!ferie(x)&&!vacOf(L,x))sc=true}if(sc)n++}left=`${n} semaine${n>1?'s':''} de cours restante${n>1?'s':''} avant l'été`}
+    const ms=[];for(let m=8;m<=17;m++){const d=new Date(Y,m,1);if(dd(d,t0)>0&&dd(t1,d)>0)ms.push(`<span style="left:${pc(d)}%">${(m=>m[0].toUpperCase()+m.slice(1))(d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))}</span>`)}
+    h+=`<div class="card" style="gap:6px"><p style="margin:0;font-weight:700">Année ${Y}-${Y+1}${left?` <span class="mut" style="font-weight:400">· ${left}</span>`:''}</p>
+      <div class="tl" role="img" aria-label="Frise de l'année scolaire">${dd(t,t0)>0?`<div class="p" style="width:${pc(t)}%"></div>`:''}${vs.map(x=>`<div class="v" style="left:${pc(x.a)}%;width:${pc(x.r)-pc(x.a)}%" title="${VN[x.k][0]}"></div>`).join('')}${dd(t,t0)>=0&&dd(t1,t)>=0?`<div class="n" style="left:${pc(t)}%"></div>`:''}</div>
+      <div class="tlm">${ms.join('')}</div></div>`}
+  // calendrier annuel (semaines A/B seulement pour l'année en cours)
+  const abY=ab&&Y===cy;let yr='';for(let m=8;m<=19;m++){const first=new Date(Y,m,1),mm=first.getMonth(),yy=first.getFullYear(),nd=new Date(yy,mm+1,0).getDate(),pay=showPay?payDate(yy,mm):null;
+    let g=`${abY?'<span></span>':''}${['L','M','M','J','V','S','D'].map(x=>`<span class="wd">${x}</span>`).join('')}`;
+    const off=(first.getDay()+6)%7;let cells=[];for(let i=0;i<off;i++)cells.push('<span></span>');
+    for(let d=1;d<=nd;d++){const x=new Date(yy,mm,d),we=x.getDay()%6===0,va=z&&vacOf(L,x),fe=ferie(x),py=pay&&pay.d.getDate()===d,td=dd(x,t)===0;
+      const cl=[we?'we':'',va?'vac':'',fe?'fer':'',py?'pay':'',td?'tod':''].filter(Boolean).join(' ');
+      const tip=[fdl(x),va?VN[va.k][0]:'',fe?'jour férié':'',py?'paie'+(pay.est?' (estimation)':''):''].filter(Boolean).join(' · ');
+      cells.push(`<i class="${cl}" title="${tip}">${d}</i>`)}
+    while(cells.length%7)cells.push('<span></span>');
+    for(let w=0;w<cells.length;w+=7){if(abY){const mon=new Date(yy,mm,1+w-off);let sc=false;for(let i=0;i<5;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);if(!ferie(x)&&!(z&&vacOf(L,x)))sc=true}g+=`<span class="ab">${sc?weekType(mon):''}</span>`}g+=cells.slice(w,w+7).join('')}
+    yr+=`<div class="mo"><h3>${first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</h3><div class="mg${abY?'':' noab'}">${g}</div></div>`}
+  h+=`<div class="yr">${yr}</div>
+  <div class="lgd">${z?`<span><i style="background:light-dark(#cddff6,#2a4469)"></i>Vacances</span>`:''}${showPay?`<span><i style="background:light-dark(#f5a524,#c98012)"></i>Paie</span>`:''}<span><i style="color:light-dark(#b42318,#f97066)">1</i>Jour férié</span><span><i style="box-shadow:0 0 0 2px #d92d20"></i>Aujourd'hui</span>${abY?`<span><i style="color:light-dark(#1d4f91,#86aee8)">A</i>Semaine A / B</span>`:''}</div>
+  <p class="mut" style="margin:0;font-size:13px">${z?'Vacances : dates des arrêtés fixant le calendrier scolaire (départ après les cours du jour qui précède). ':''}${showPay?"Paie : dates prévisionnelles de versement du traitement des agents de l'État ; au-delà des dates publiées, estimation.":''}</p>`;
+  h+=`<h2 style="font-size:20px;margin:10px 0 0">Réglages</h2><div class="card">${z?`<p style="margin:0">Zone de vacances scolaires :</p>${zseg}`:''}<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-a="paie" ${showPay?'checked':''}>Afficher les jours de paie (agents de l'État)</label></div>`;
   v.innerHTML=h+'</div>'}
-$('#v-calendrier').addEventListener('click',e=>{const t=e.target.closest('[data-zone],[data-a]');if(!t)return;
+$('#v-calendrier').addEventListener('click',e=>{const t=e.target.closest('[data-zone],[data-a],[data-cy]');if(!t)return;
+  if(t.dataset.cy){calY=+t.dataset.cy;return renderCal()}
   if(t.dataset.zone){S.prefs.zone=t.dataset.zone;save('prefs');return renderCal()}
   if(t.dataset.a==='paie'){S.prefs.paie=t.checked;save('prefs');renderCal()}});
 
