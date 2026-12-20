@@ -42,7 +42,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;max-width:1320px;margin:0 auto;padding:22px max(4vw,14px) 0;color:var(--ink)}
 .brand{font-weight:700;font-size:16px;display:inline-flex;align-items:center;color:var(--board);text-decoration:none;min-height:40px}
-body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top,body[data-mode=tirage] .top,body[data-mode=horloge] .top,body[data-mode=qr] .top,body[data-mode=alea] .top{display:none}
+body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top,body[data-mode=tirage] .top,body[data-mode=horloge] .top,body[data-mode=qr] .top,body[data-mode=alea] .top,body[data-mode=timer] .top{display:none}
 body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[data-g=p]{display:none}
 .brand i{display:none}
 .top nav{width:100%;display:flex;flex-wrap:wrap;gap:6px}
@@ -141,6 +141,7 @@ body.pres .top{display:none}
   <a class="tile" data-k="todo" href="#todo"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,64V192H128V64Z" opacity="0.2"/><path d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></svg>To-do</a>
   <a class="tile" data-k="tirage" href="#tirage"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M107.14,98.8,128,128l-20.86,29.2A64,64,0,0,1,55.06,184H32V72H55.06A64,64,0,0,1,107.14,98.8ZM200.94,72a64,64,0,0,0-52.08,26.8L128,128l20.86,29.2A64,64,0,0,0,200.94,184H232V72Z" opacity="0.2"/><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></svg>Tirage au sort</a>
   <a class="tile" data-k="horloge" href="#horloge"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg>Horloge</a>
+  <a class="tile" data-k="timer" href="#timer"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,136a88,88,0,1,1-88-88A88,88,0,0,1,216,136Z" opacity="0.2"/><path d="M128,40a96,96,0,1,0,96,96A96.11,96.11,0,0,0,128,40Zm0,176a80,80,0,1,1,80-80A80.09,80.09,0,0,1,128,216ZM173.66,90.34a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32-11.32l40-40A8,8,0,0,1,173.66,90.34ZM96,16a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,16Z"/></svg>Timer</a>
   <a class="tile" data-k="qr" href="#qr"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm-8,88H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96-96H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Z" opacity="0.2"/><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm0,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48ZM200,40H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-64,72V144a8,8,0,0,1,16,0v32a8,8,0,0,1-16,0Zm80-16a8,8,0,0,1-8,8H184v40a8,8,0,0,1-8,8H144a8,8,0,0,1,0-16h24V144a8,8,0,0,1,16,0v8h24A8,8,0,0,1,216,160Zm0,32v16a8,8,0,0,1-16,0V192a8,8,0,0,1,16,0Z"/></svg>Scanner QR</a>
   <a class="tile" data-k="alea" href="#alea"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,64V192a24,24,0,0,1-24,24H64a24,24,0,0,1-24-24V64A24,24,0,0,1,64,40H192A24,24,0,0,1,216,64Z" opacity="0.2"/><path d="M192,32H64A32,32,0,0,0,32,64V192a32,32,0,0,0,32,32H192a32,32,0,0,0,32-32V64A32,32,0,0,0,192,32Zm16,160a16,16,0,0,1-16,16H64a16,16,0,0,1-16-16V64A16,16,0,0,1,64,48H192a16,16,0,0,1,16,16ZM104,92A12,12,0,1,1,92,80,12,12,0,0,1,104,92Zm72,0a12,12,0,1,1-12-12A12,12,0,0,1,176,92Zm-72,72a12,12,0,1,1-12-12A12,12,0,0,1,104,164Zm36-36a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm36,36a12,12,0,1,1-12-12A12,12,0,0,1,176,164Z"/></svg>Aléa</a>
   <a class="tile" data-k="intranet" href="https://intranet.ac-amiens.fr/" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,96H24L128,32Z" opacity="0.2"/><path d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z"/></svg><span>Intranet Amiens<br><small>intranet.ac-amiens.fr ↗</small></span></a>
@@ -249,6 +250,27 @@ table.stu{width:100%;border-collapse:collapse}
 .ordl label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);min-height:44px}
 </style>
 <section class="view" id="v-ordre"></section>
+<style>
+.tmr{min-height:calc(100vh - 54px);display:flex;flex-direction:column;gap:14px}
+.tmr-big{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:38vh}
+#tdisp{font-size:clamp(90px,26vw,320px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+#tdisp.warn{color:#d97706}#tdisp.done{color:var(--bad);animation:blink .8s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.tbar{width:min(900px,100%);height:12px;border-radius:99px;background:var(--pan);overflow:hidden}.tbar i{display:block;height:100%;background:var(--board);border-radius:99px;transition:width .25s linear}
+.tset{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:center;align-items:center}
+.tstep{display:flex;align-items:center;gap:8px}.tstep span{color:var(--mut);font-size:15px;min-width:5.5em;text-align:right}
+.tstep input{width:84px;text-align:center;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.tstep .b{min-width:48px;font-size:22px}
+.tpre{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.tctl .tgo{min-width:220px;padding:0 24px}
+#v-timer:fullscreen{background:var(--bg);padding:24px}
+</style>
+<section class="view" id="v-timer"><div class="tmr"><div class="row" style="justify-content:space-between"><a class="back" href="#accueil">‹ Menu principal</a><button class="b" id="tfull">Plein écran</button></div>
+  <div class="tmr-big"><div id="tdisp" aria-live="off">05:00</div><div class="tbar" aria-hidden="true"><i id="tbari" style="width:100%"></i></div></div>
+  <div class="tset" id="tset"><label class="tstep"><span>Minutes</span><button class="b" data-tadj="-60" aria-label="Une minute de moins">−</button><input id="tmin" type="number" inputmode="numeric" min="0" max="180" value="5"><button class="b" data-tadj="60" aria-label="Une minute de plus">+</button></label>
+    <label class="tstep"><span>Secondes</span><button class="b" data-tadj="-5" aria-label="Cinq secondes de moins">−</button><input id="tsec" type="number" inputmode="numeric" min="0" max="59" step="5" value="0"><button class="b" data-tadj="5" aria-label="Cinq secondes de plus">+</button></label></div>
+  <div class="tpre" id="tpre"></div>
+  <div class="tctl"><button class="tgo" id="tgo">Démarrer</button><button class="b" id="treset">Réinitialiser</button></div></div></section>
 <section class="view" id="v-sauvegarde"></section>
 
 <style>
@@ -1056,8 +1078,8 @@ if(SYNC){let syFocusT=0;const syWake=()=>{if(Date.now()-syFocusT>15000){syFocusT
   setInterval(()=>{if(document.visibilityState==='visible')syncNow()},300000)}
 
 /* ---------- menu : ordre et outils masqués ---------- */
-const MENU_KEYS=['plan','points','todo','tirage','horloge','qr','alea','intranet'];
-const MENU_NAMES={plan:'Plans',points:'Points',todo:'To-do',tirage:'Tirage au sort',horloge:'Horloge',qr:'Scanner QR',alea:'Aléa',intranet:'Intranet Amiens'};
+const MENU_KEYS=['plan','points','todo','tirage','horloge','timer','qr','alea','intranet'];
+const MENU_NAMES={timer:'Timer',plan:'Plans',points:'Points',todo:'To-do',tirage:'Tirage au sort',horloge:'Horloge',qr:'Scanner QR',alea:'Aléa',intranet:'Intranet Amiens'};
 function menuCfg(){const m=S.prefs.menu||{};const order=(m.order||[]).filter(k=>MENU_KEYS.includes(k));MENU_KEYS.forEach(k=>{if(!order.includes(k))order.push(k)});return{order,hidden:(m.hidden||[]).filter(k=>MENU_KEYS.includes(k))}}
 function applyMenu(){const {order,hidden}=menuCfg(),box=$('.menu'),cfg=box.querySelector('.tile.cfg');
   order.forEach(k=>{const t=box.querySelector(`.tile[data-k="${k}"]`);if(t){box.insertBefore(t,cfg);t.style.display=hidden.includes(k)?'none':''}})}
@@ -1076,14 +1098,41 @@ $('#v-ordre').addEventListener('click',e=>{const t=e.target.closest('[data-up],[
   [order[i],order[j]]=[order[j],order[i]];saveMenu(order,hidden);const f=$(`#v-ordre [data-${t.dataset.up?'up':'dn'}="${k}"]`);if(f&&!f.disabled)f.focus()});
 $('#v-ordre').addEventListener('change',e=>{const k=e.target.dataset.vis;if(!k)return;const {order,hidden}=menuCfg();const h=new Set(hidden);if(e.target.checked)h.delete(k);else h.add(k);saveMenu(order,[...h])});
 
+/* ---------- timer ---------- */
+let tmTotal=300,tmLeft=300,tmEnd=0,tmRun=false,tmInt=null,tmLock=null,tmAudio=null;
+try{const v=parseInt(localStorage.getItem('timer-last')||'300',10);if(v>0)tmTotal=tmLeft=v}catch(e){}
+const tmFmt=t=>{t=Math.max(0,Math.ceil(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+pad(m):pad(m))+':'+pad(s)};
+function tmShow(){const d=$('#tdisp');d.textContent=tmFmt(tmLeft);d.classList.toggle('warn',tmRun&&tmLeft<=10&&tmLeft>0);d.classList.toggle('done',tmLeft<=0&&tmTotal>0&&!tmRun&&tmEnd>0);
+  $('#tbari').style.width=(tmTotal?Math.max(0,tmLeft/tmTotal*100):0)+'%';
+  const g=$('#tgo');g.textContent=tmRun?'Pause':(tmEnd>0&&tmLeft>0&&tmLeft<tmTotal?'Reprendre':'Démarrer');
+  const setting=!tmRun&&!(tmEnd>0);$('#tset').style.display=setting?'':'none';$('#tpre').style.display=setting?'':'none'}
+function tmSetFromInputs(){const m=Math.max(0,Math.min(180,parseInt($('#tmin').value,10)||0)),s=Math.max(0,Math.min(59,parseInt($('#tsec').value,10)||0));tmTotal=tmLeft=m*60+s;tmEnd=0;try{localStorage.setItem('timer-last',String(tmTotal))}catch(e){}tmShow()}
+function tmSetTotal(t){t=Math.max(0,Math.min(180*60+59,t));$('#tmin').value=Math.floor(t/60);$('#tsec').value=t%60;tmSetFromInputs()}
+function tmBeep(){try{const a=tmAudio;if(!a)return;[0,0.45,0.9].forEach(dt=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);const t0=a.currentTime+dt;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.4,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);o.start(t0);o.stop(t0+0.4)})}catch(e){}}
+async function tmWake(on){try{if(on&&navigator.wakeLock&&!tmLock)tmLock=await navigator.wakeLock.request('screen');if(!on&&tmLock){await tmLock.release();tmLock=null}}catch(e){tmLock=null}}
+function tmTick(){tmLeft=(tmEnd-Date.now())/1000;if(tmLeft<=0){tmLeft=0;tmRun=false;clearInterval(tmInt);tmWake(false);tmBeep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}tmShow()}
+function renderTimer(){$('#tpre').innerHTML=[30,60,120,180,300,600,900].map(t=>`<button class="b" data-tpre="${t}">${t<60?t+' s':t/60+' min'}</button>`).join('');
+  if(!tmRun&&!(tmEnd>0)){$('#tmin').value=Math.floor(tmTotal/60);$('#tsec').value=tmTotal%60}tmShow()}
+$('#tgo').addEventListener('click',()=>{
+  try{if(!tmAudio){const C=window.AudioContext||window.webkitAudioContext;if(C)tmAudio=new C()}if(tmAudio&&tmAudio.state==='suspended')tmAudio.resume()}catch(e){}
+  if(tmRun){tmRun=false;clearInterval(tmInt);tmLeft=Math.max(0,(tmEnd-Date.now())/1000);tmWake(false);return tmShow()}
+  if(!(tmEnd>0)||tmLeft<=0){if(!(tmEnd>0))tmSetFromInputs();else tmLeft=tmTotal}
+  if(tmTotal<=0){toast('Choisissez une durée');return}
+  tmEnd=Date.now()+tmLeft*1000;tmRun=true;clearInterval(tmInt);tmInt=setInterval(tmTick,200);tmWake(true);tmShow()});
+$('#treset').addEventListener('click',()=>{tmRun=false;clearInterval(tmInt);tmWake(false);tmEnd=0;tmLeft=tmTotal;renderTimer()});
+$('#v-timer').addEventListener('click',e=>{const a=e.target.closest('[data-tadj]'),pr=e.target.closest('[data-tpre]');if(a)return tmSetTotal(tmTotal+(+a.dataset.tadj));if(pr)return tmSetTotal(+pr.dataset.tpre)});
+['tmin','tsec'].forEach(id=>$('#'+id).addEventListener('change',tmSetFromInputs));
+$('#tfull').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#v-timer').requestFullscreen()}catch(e){toast('Plein écran indisponible ici')}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tmRun){tmWake(true);tmTick()}});
+
 /* ---------- navigation ---------- */
-const TABS=['accueil','ordre','points','todo','tirage','horloge','qr','alea','plan','modifier','edt','classes','salles','sauvegarde'];
-const R={accueil:applyMenu,ordre:renderOrder,points:renderPoints,todo:renderTodo,tirage:renderTirage,horloge:renderClock,qr:renderQr,alea:renderAlea,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
+const TABS=['accueil','ordre','timer','points','todo','tirage','horloge','qr','alea','plan','modifier','edt','classes','salles','sauvegarde'];
+const R={accueil:applyMenu,ordre:renderOrder,timer:renderTimer,points:renderPoints,todo:renderTodo,tirage:renderTirage,horloge:renderClock,qr:renderQr,alea:renderAlea,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
 function route(){
   if(SYNC&&location.hash.startsWith('#sync=')){const c=syFromText(location.hash);history.replaceState(null,'',location.pathname+'#sauvegarde');if(c)setTimeout(()=>syJoin(c),50)}
   const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
   if(t!=='horloge')clearInterval(clkT);if(t!=='qr'){stopCam();qrRes=null}
-  document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage','horloge','qr','alea'].includes(t)?t:['edt','classes','ordre','sauvegarde'].includes(t)?'config':'plans';window.scrollTo(0,0);
+  document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage','horloge','qr','alea','timer'].includes(t)?t:['edt','classes','ordre','sauvegarde'].includes(t)?'config':'plans';window.scrollTo(0,0);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(t==='modifier'&&auto)setCtxFromNow();R[t]();}

@@ -2,7 +2,7 @@
 
 Application web installable (téléphone, tablette, ordinateur) pour les enseignants :
 plans de classe (à partir de l'emploi du temps et des listes d'élèves Pronote), compteur de points,
-to-do, tirage au sort, aléa (pièce / dé), horloge, scanner de QR code, lien vers l'intranet de l'académie d'Amiens.
+to-do, tirage au sort, aléa (pièce / dé), horloge, timer, scanner de QR code, lien vers l'intranet de l'académie d'Amiens.
 
 Adresse : https://trousse-outils.alwaysdata.net/
 
