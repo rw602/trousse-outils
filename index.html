@@ -12,19 +12,19 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <script>window.JSQR_SRC="jsQR.js";window.QRGEN_SRC="qrcode.js";window.SYNC_URL="https://trousse-outils.alwaysdata.net/sync.php"</script>
 <title>Trousse à outils</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: outil de salle des profs, calme, net, rapide à lire debout devant la classe
    IDEA: la salle vue d'en haut : tableau bleu, tables en bois, élèves posés dessus
    PICTURE: le plan de la salle du cours en cours, grand, en tête de page
-   COLOUR and TYPE: bleu dominant, bois clair en appui, jaune craie en accent ; Atkinson Hyperlegible
+   COLOUR and TYPE: bleu dominant, bois clair en appui, jaune craie en accent ; Plus Jakarta Sans (fichiers locaux, licence OFL)
    LAYOUT: barre verte d'onglets, plan à gauche, panneau d'actions à droite, empilé sous 860px */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#10141b);--pan:light-dark(#eef2f8,#181e28);--line:light-dark(#d3dbe6,#2b3442);--ink:light-dark(#141b26,#e6ebf2);--mut:light-dark(#536072,#9aa6b8);--board:light-dark(#1d4f91,#2f66b0);--wood:light-dark(#efd7a6,#5a4630);--woodE:light-dark(#c8a45e,#86693f);--chalk:#f4c430;--sel:light-dark(#c2410c,#f4c430);--bad:light-dark(#b42318,#ff7a6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0}.ttl{font-size:clamp(28px,4vw,40px);text-wrap:balance}h2{font-size:19px;margin-bottom:8px}
 .mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .b{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
