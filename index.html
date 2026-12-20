@@ -42,7 +42,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px max(4vw,14px);background:var(--board);color:#fff}
 .brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:40px}
-body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top,body[data-mode=tirage] .top,body[data-mode=horloge] .top,body[data-mode=qr] .top{display:none}
+body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top,body[data-mode=tirage] .top,body[data-mode=horloge] .top,body[data-mode=qr] .top,body[data-mode=alea] .top{display:none}
 body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[data-g=p]{display:none}
 .brand i{width:26px;height:18px;border-radius:3px;background:#143a6b;box-shadow:inset 0 -3px var(--chalk)}
 .top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
@@ -131,6 +131,7 @@ body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[dat
   <a class="tile" href="#tirage"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="10" fill="#1d4f91"/><circle cx="22" cy="22" r="5" fill="#fff"/><circle cx="42" cy="22" r="5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#fff"/><circle cx="22" cy="42" r="5" fill="#fff"/><circle cx="42" cy="42" r="5" fill="#fff"/></svg>Tirage au sort</a>
   <a class="tile" href="#horloge"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#1d4f91" stroke-width="5"/><path d="M32 16v17l11 7" fill="none" stroke="#1d4f91" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Horloge</a>
   <a class="tile" href="#qr"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#1d4f91"><rect x="6" y="6" width="20" height="20" rx="3"/><rect x="38" y="6" width="20" height="20" rx="3"/><rect x="6" y="38" width="20" height="20" rx="3"/><rect x="38" y="38" width="8" height="8"/><rect x="50" y="38" width="8" height="8"/><rect x="38" y="50" width="8" height="8"/><rect x="50" y="50" width="8" height="8"/></g><g fill="#fff"><rect x="12" y="12" width="8" height="8"/><rect x="44" y="12" width="8" height="8"/><rect x="12" y="44" width="8" height="8"/></g></svg>Scanner QR</a>
+  <a class="tile" href="#alea"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="22" cy="40" r="17" fill="#efd7a6" stroke="#c8a45e" stroke-width="3"/><text x="22" y="46" font-size="16" font-weight="700" text-anchor="middle" fill="#8a6d40" font-family="system-ui,sans-serif">P</text><rect x="32" y="6" width="26" height="26" rx="6" fill="#1d4f91"/><circle cx="39" cy="13" r="3" fill="#fff"/><circle cx="51" cy="25" r="3" fill="#fff"/><circle cx="45" cy="19" r="3" fill="#fff"/></svg>Aléa</a>
   <a class="tile" href="https://intranet.ac-amiens.fr/" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25" fill="none" stroke="#1d4f91" stroke-width="5"/><path d="M7 32h50M32 7c-9 8-9 42 0 50M32 7c9 8 9 42 0 50" fill="none" stroke="#1d4f91" stroke-width="4"/></svg><span>Intranet Amiens<br><small>intranet.ac-amiens.fr ↗</small></span></a>
   <a class="tile cfg" href="#edt"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#536072" stroke-width="5" stroke-linecap="round"><path d="M10 16h44M10 32h44M10 48h44"/></g><g fill="#fff" stroke="#536072" stroke-width="4"><circle cx="40" cy="16" r="6"/><circle cx="22" cy="32" r="6"/><circle cx="44" cy="48" r="6"/></g></svg>Configuration</a>
 </div></section>
@@ -167,7 +168,6 @@ body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[dat
 .clk-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 #ctime{font-size:clamp(84px,24vw,300px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #ctime small{font-size:.32em;color:var(--mut);font-weight:600;margin-left:.15em}
-#cdate{font-size:clamp(20px,4vw,40px);color:var(--mut)}
 #v-horloge:fullscreen{background:var(--bg);padding:20px}
 .qrv{position:relative;width:100%;aspect-ratio:1;max-height:62vh;border-radius:18px;overflow:hidden;background:#000}
 .qrv video{width:100%;height:100%;object-fit:cover;display:block}
@@ -176,8 +176,18 @@ body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[dat
 .qres p{margin:0;font-size:18px;overflow-wrap:anywhere;user-select:text}
 </style>
 <section class="view" id="v-horloge"><div class="clk"><div class="row" style="justify-content:space-between"><a class="back" href="#accueil">‹ Trousse à outils</a><button class="b" id="cfull">Plein écran</button></div>
-  <div class="clk-in"><div id="ctime"></div><div id="cdate"></div></div></div></section>
+  <div class="clk-in"><div id="ctime"></div></div></div></section>
 <section class="view" id="v-qr"></section>
+<style>
+#ares{flex:1 0 auto;min-height:44vh;display:flex;align-items:center;justify-content:center;font-size:clamp(90px,30vw,220px);font-weight:700;line-height:1;color:var(--board);font-variant-numeric:tabular-nums}
+#ares.word{font-size:clamp(64px,20vw,150px)}
+#ares.spin{color:var(--mut)}
+.afaces{display:flex;align-items:center;gap:12px;font-size:18px}.afaces input{flex:1;min-height:36px;padding:0;accent-color:var(--board)}.afaces b{min-width:5.5em;text-align:right}
+</style>
+<section class="view" id="v-alea"><div class="td" style="min-height:calc(100vh - 54px)"><a class="back" href="#accueil">‹ Trousse à outils</a>
+  <div id="ares" aria-live="polite">?</div>
+  <label class="afaces"><span class="mut">Faces</span><input type="range" id="afaces" min="2" max="20" step="1"><b id="afv"></b></label>
+  <button class="tgo" id="ago">Lancer</button></div></section>
 <section class="view" id="v-plan" aria-live="polite"></section>
 <section class="view" id="v-modifier"></section>
 
@@ -899,7 +909,7 @@ $('#v-tirage').addEventListener('click',e=>{const t=e.target.closest('[data-tc],
 
 /* ---------- horloge ---------- */
 let clkT=null;
-function tickClock(){const d=new Date();$('#ctime').innerHTML=`${pad(d.getHours())}:${pad(d.getMinutes())}<small>${pad(d.getSeconds())}</small>`;const ds=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});$('#cdate').textContent=ds.charAt(0).toUpperCase()+ds.slice(1)}
+function tickClock(){const d=new Date();$('#ctime').innerHTML=`${pad(d.getHours())}:${pad(d.getMinutes())}<small>${pad(d.getSeconds())}</small>`}
 function renderClock(){tickClock();clearInterval(clkT);clkT=setInterval(tickClock,1000)}
 $('#cfull').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#v-horloge').requestFullscreen()}catch(e){toast('Plein écran indisponible ici')}});
 
@@ -936,12 +946,22 @@ $('#v-qr').addEventListener('change',async e=>{if(e.target.id!=='qrfile')return;
     if(r&&r.data)qrFound(r.data);else toast('Aucun QR code trouvé sur la photo')}
   catch(_){toast('Lecture impossible')}});
 
+/* ---------- aléa ---------- */
+let aFaces=6,aBusy=false;try{aFaces=Math.min(20,Math.max(2,parseInt(localStorage.getItem('alea-faces')||'6',10)||6))}catch(e){}
+const aRand=n=>{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%n};
+const aLabel=v=>aFaces===2?(v===0?'Pile':'Face'):String(v+1);
+function renderAlea(){$('#afaces').value=aFaces;$('#afv').textContent=aFaces===2?'2 (pièce)':aFaces+(aFaces===6?' (dé)':'');$('#ares').classList.toggle('word',aFaces===2)}
+$('#afaces').addEventListener('input',e=>{aFaces=+e.target.value;try{localStorage.setItem('alea-faces',String(aFaces))}catch(_){}$('#ares').textContent='?';renderAlea()});
+$('#ago').addEventListener('click',()=>{if(aBusy)return;const el=$('#ares'),fin=aRand(aFaces);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=aLabel(fin);return}
+  aBusy=true;el.classList.add('spin');let n=0;const tm=setInterval(()=>{el.textContent=aLabel(aRand(aFaces));if(++n>=10){clearInterval(tm);el.textContent=aLabel(fin);el.classList.remove('spin');aBusy=false;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}},60)});
+
 /* ---------- navigation ---------- */
-const TABS=['accueil','points','todo','tirage','horloge','qr','plan','modifier','edt','classes','salles','sauvegarde'];
-const R={accueil:()=>{},points:renderPoints,todo:renderTodo,tirage:renderTirage,horloge:renderClock,qr:renderQr,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
+const TABS=['accueil','points','todo','tirage','horloge','qr','alea','plan','modifier','edt','classes','salles','sauvegarde'];
+const R={accueil:()=>{},points:renderPoints,todo:renderTodo,tirage:renderTirage,horloge:renderClock,qr:renderQr,alea:renderAlea,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
 function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
   if(t!=='horloge')clearInterval(clkT);if(t!=='qr'){stopCam();qrRes=null}
-  document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage','horloge','qr'].includes(t)?t:['edt','classes','sauvegarde'].includes(t)?'config':'plans';window.scrollTo(0,0);
+  document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage','horloge','qr','alea'].includes(t)?t:['edt','classes','sauvegarde'].includes(t)?'config':'plans';window.scrollTo(0,0);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(t==='modifier'&&auto)setCtxFromNow();R[t]();}
