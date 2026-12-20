@@ -300,9 +300,20 @@ table.stu{width:100%;border-collapse:collapse}
 .hubl .ic svg{width:28px;height:28px;color:light-dark(#1d4f91,#86aee8)}
 .hubl .tx{flex:1;min-width:0}.hubl .tx b{display:block;font-size:17px}.hubl .tx small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
 .hubl .go{width:18px;height:18px;color:var(--mut);flex:none}
+.hubl .wzrow{background:light-dark(#1d4f91,#2b5ea8);color:#fff}.hubl .wzrow small,.hubl .wzrow .go{color:light-dark(#dbe6f5,#cfe0f7)}.hubl .wzrow .ic{background:rgba(255,255,255,.16)}.hubl .wzrow .ic svg{color:#fff}
+.wz{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wzst{display:flex;gap:6px;list-style:none;margin:0;padding:0}.wzst li{flex:1;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut);font-weight:600}
+.wzst li::before{content:"";height:5px;border-radius:3px;background:var(--line)}.wzst li.done::before,.wzst li.on::before{background:var(--board)}.wzst li.on{color:var(--ink)}
+.wz ol.how{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}.wz ol.how li{line-height:1.4}
+.wz kbd{font:inherit;font-size:.9em;font-weight:700;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--bg)}
+.wz textarea{width:100%;box-sizing:border-box;min-height:110px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.wz .ok{color:light-dark(#1f6b3a,#7fd19c);font-weight:700}
+.wzl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.wzl li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.wznav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .hubl .ny b{color:light-dark(#b42318,#f97066)}.hubl .ny .ic svg{color:light-dark(#b42318,#f97066)}
 </style>
 <section class="view" id="v-config"><div class="hub"><a class="back" href="#accueil">‹ Menu principal</a><h1 class="ttl">Configuration</h1>
+  <ul class="hubl"><li><a href="#assistant" class="wzrow"><span class="ic"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,112,74.34,213.66a8,8,0,0,1-11.31,0L42.34,193a8,8,0,0,1,0-11.31L144,80Z" opacity="0.2"/><path d="M248,152a8,8,0,0,1-8,8H224v16a8,8,0,0,1-16,0V160H192a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16A8,8,0,0,1,248,152ZM56,72H72V88a8,8,0,0,0,16,0V72h16a8,8,0,0,0,0-16H88V40a8,8,0,0,0-16,0V56H56a8,8,0,0,0,0,16ZM184,192h-8v-8a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0v-8h8a8,8,0,0,0,0-16ZM219.31,80,80,219.31a16,16,0,0,1-22.62,0L36.68,198.63a16,16,0,0,1,0-22.63L176,36.69a16,16,0,0,1,22.63,0l20.68,20.68A16,16,0,0,1,219.31,80Zm-54.63,32L144,91.31l-96,96L68.68,208ZM208,68.69,187.31,48l-32,32L176,100.69Z"/></svg></span><span class="tx"><b>Assistant de configuration</b><small id="hub-wz">Emploi du temps, élèves et salles, pas à pas</small></span><svg class="go" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,128,96,208V48Z" opacity="0.2"/><path d="M181.66,122.34l-80-80A8,8,0,0,0,88,48V208a8,8,0,0,0,13.66,5.66l80-80A8,8,0,0,0,181.66,122.34ZM104,188.69V67.31L164.69,128Z"/></svg></a></li></ul>
   <ul class="hubl">
     <li><a href="#edt"><span class="ic"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,48V88H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"/><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-68-76a12,12,0,1,1-12-12A12,12,0,0,1,140,132Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,132ZM96,172a12,12,0,1,1-12-12A12,12,0,0,1,96,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,140,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,172Z"/></svg></span><span class="tx"><b>Emploi du temps</b><small id="hub-edt"></small></span><svg class="go" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,128,96,208V48Z" opacity="0.2"/><path d="M181.66,122.34l-80-80A8,8,0,0,0,88,48V208a8,8,0,0,0,13.66,5.66l80-80A8,8,0,0,0,181.66,122.34ZM104,188.69V67.31L164.69,128Z"/></svg></a></li>
     <li><a href="#classes"><span class="ic"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,144a40,40,0,1,1-40-40A40,40,0,0,1,168,144ZM64,56A32,32,0,1,0,96,88,32,32,0,0,0,64,56Zm128,0a32,32,0,1,0,32,32A32,32,0,0,0,192,56Z" opacity="0.2"/><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></svg></span><span class="tx"><b>Classes et élèves</b><small id="hub-cls"></small></span><svg class="go" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,128,96,208V48Z" opacity="0.2"/><path d="M181.66,122.34l-80-80A8,8,0,0,0,88,48V208a8,8,0,0,0,13.66,5.66l80-80A8,8,0,0,0,181.66,122.34ZM104,188.69V67.31L164.69,128Z"/></svg></a></li>
@@ -312,6 +323,7 @@ table.stu{width:100%;border-collapse:collapse}
   </ul>
   <ul class="hubl"><li><a href="#config" data-a="newyear" class="ny"><span class="ic"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,48V88H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"/><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-48-56a8,8,0,0,1-8,8H136v16a8,8,0,0,1-16,0V160H104a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16A8,8,0,0,1,160,152Z"/></svg></span><span class="tx"><b>Nouvelle année scolaire</b><small>Efface l'emploi du temps et les élèves, garde les salles</small></span><svg class="go" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,128,96,208V48Z" opacity="0.2"/><path d="M181.66,122.34l-80-80A8,8,0,0,0,88,48V208a8,8,0,0,0,13.66,5.66l80-80A8,8,0,0,0,181.66,122.34ZM104,188.69V67.31L164.69,128Z"/></svg></a></li></ul>
 </div></section>
+<section class="view" id="v-assistant"></section>
 <section class="view" id="v-ordre"></section>
 <style>
 .tmr{min-height:calc(100vh - 54px);display:flex;flex-direction:column;gap:14px}
@@ -534,7 +546,7 @@ function roomGrid(c,r,p,o){
   const front=`<div class="front${flip?' down':''}"><div class="board">Tableau</div></div>`;
   return`<div class="room${o.edit?'':' show'}${o.mirror?' pres':''}">${flip?'':front}<div class="grid" style="grid-template-columns:${C.map(x=>R.some(y=>seatSet.has(y+'-'+x))?'var(--sc)':'var(--ac)').join(' ')}">${cells}</div>${flip?front:''}</div>`;
 }
-const noEdt=`<p class="mut">Aucun emploi du temps.</p><a class="b pri" href="#edt" style="text-decoration:none">Importer l'emploi du temps</a>`;
+const noEdt=`<p class="mut">Aucun emploi du temps.</p><a class="b pri" href="#assistant" style="text-decoration:none">Lancer l'assistant de configuration</a>`;
 let shw=null,pres=false; // shw : null = cours actuel ; sinon {id, wk}
 function setPres(on){pres=on;document.body.classList.toggle('pres',on);$('#v-plan').classList.toggle('pres',on)}
 function renderShow(){
@@ -580,7 +592,7 @@ function renderPlan(){
 }
 const pv=$('#v-modifier');
 pv.addEventListener('click',async e=>{
-  const g=e.target.closest('[data-room]');if(g){selR=g.dataset.room;retPlan=true;return}
+  const g=e.target.closest('[data-room]');if(g){selR=g.dataset.room;retTo='#modifier';return}
   const t=e.target.closest('[data-seat],[data-stu],[data-a],[data-out]');if(!t)return;
   if(t.dataset.seat)return act({k:'seat',v:t.dataset.seat});
   if(t.dataset.stu)return act({k:'stu',v:t.dataset.stu});
@@ -903,7 +915,7 @@ cv2.addEventListener('input',e=>{const t=e.target,c=cById(selC);if(!c)return;
   if(t.dataset.f){const s=c.students.find(x=>x.id===t.dataset.sid);if(!s)return;if(t.dataset.f==='dev')s.dev=t.checked;else s[t.dataset.f]=t.value;save('classes')}});
 
 /* ---------- salles ---------- */
-let selR=null,retPlan=false;
+let selR=null,retTo=null;
 const group=r=>r.link?S.rooms.filter(x=>x.link===r.link):[r];
 function syncLayout(r){if(r.link)S.rooms.forEach(x=>{if(x!==r&&x.link===r.link){x.rows=r.rows;x.cols=r.cols;x.seats=r.seats.slice()}})}
 function tidyLinks(){const n={};S.rooms.forEach(x=>{if(x.link)n[x.link]=(n[x.link]||0)+1});
@@ -1218,6 +1230,72 @@ $('#v-timer').addEventListener('click',e=>{const a=e.target.closest('[data-tadj]
 $('#tfull').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#v-timer').requestFullscreen()}catch(e){toast('Plein écran indisponible ici')}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tmRun){tmWake(true);tmTick()}});
 
+/* ---------- assistant de configuration ---------- */
+let wz={step:0,ci:0,imp:null},wzGot=null;
+const WZS=['Emploi du temps','Élèves','Salles','Terminé'];
+function renderWz(){
+  const v=$('#v-assistant'),st=wz.step,cl=edtClasses();
+  const steps=`<ol class="wzst">${WZS.map((n,i)=>`<li class="${i<st?'done':i===st?'on':''}">${i+1}. ${n}</li>`).join('')}</ol>`;
+  let body='';
+  if(st===0){
+    const I=wz.imp;
+    body=`<h1 class="ttl">Emploi du temps</h1>
+    ${S.slots.length&&!I?`<div class="card"><p style="margin:0"><span class="ok">✓</span> Emploi du temps déjà importé : ${S.slots.length} créneaux, ${cl.length} classe${cl.length>1?'s':''}.</p><div class="row"><button class="b pri" data-w="next">Garder et continuer</button></div></div><p class="mut" style="margin:0">Ou remplace-le par un nouveau fichier :</p>`:''}
+    ${I?(I.groups.length?`<div class="card"><p style="margin:0"><b>${I.groups.length} créneaux trouvés.</b> Décoche les classes à ne pas importer.</p>
+      <div class="ckl">${[...new Set(I.groups.map(g=>g.cls))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})).map(n=>`<label><input type="checkbox" data-wc="${esc(n)}" checked>${esc(n)}</label>`).join('')}</div>
+      <div class="row"><button class="b pri" data-w="impok">Importer et continuer</button><button class="b" data-w="impno">Changer de fichier</button></div></div>`
+      :`<p class="warnt" style="margin:0">Aucun cours trouvé dans ce fichier. Vérifie qu'il s'agit bien du fichier .ics exporté de Pronote.</p>`):''}
+    ${I&&I.groups.length?'':`<div class="card"><h2 style="margin:0">Dans Pronote</h2><ol class="how"><li>Ouvre ton <b>emploi du temps</b>.</li><li>Clique sur l'icône <b>iCal</b> (le petit calendrier, en haut à droite de la grille).</li><li>Choisis <b>Exporter</b> / <b>Télécharger</b> : un fichier <b>.ics</b> est enregistré.</li></ol>
+      <label class="b pri file" style="align-self:flex-start">Choisir le fichier .ics<input type="file" id="wzics" accept=".ics,text/calendar"></label></div>`}`;
+  } else if(st===1){
+    if(!cl.length){wz.step=2;return renderWz()}
+    if(wz.ci>=cl.length)wz.ci=cl.length-1;
+    const c=cl[wz.ci],G=wzGot;
+    body=`<h1 class="ttl">Élèves · ${esc(c.name)} <span class="mut" style="font-size:18px;font-weight:400">${wz.ci+1} / ${cl.length}</span></h1>
+    ${c.students.length&&!G?`<p style="margin:0"><span class="ok">✓</span> ${c.students.length} élèves déjà enregistrés. Tu peux passer à la suite ou coller une nouvelle liste.</p>`:''}
+    <div class="card"><h2 style="margin:0">Dans Pronote</h2><ol class="how"><li>Ouvre la <b>liste des élèves</b> de ${esc(c.name)}.</li><li>Sélectionne toute la page : <kbd>Ctrl</kbd> + <kbd>A</kbd> (sur Mac <kbd>⌘</kbd> + <kbd>A</kbd>), puis copie : <kbd>Ctrl</kbd> + <kbd>C</kbd>.</li><li>Colle ici : <kbd>Ctrl</kbd> + <kbd>V</kbd>. Le reste de la page est ignoré.</li></ol>
+      <textarea id="wzpaste" placeholder="Colle ici la page Pronote (ou un élève par ligne : NOM Prénom)"></textarea>
+      <div id="wzres">${wzRes(G)}</div></div>
+    <div class="wznav"><button class="b" data-w="prev">‹ Retour</button><div class="row">
+      <button class="b" data-w="hide">Pas de plan pour ${esc(c.name)}</button>
+      <button id="wzgo" class="b"></button></div></div>`;
+  } else if(st===2){
+    const L=edtRooms();
+    body=`<h1 class="ttl">Salles</h1><p style="margin:0">Chaque salle a reçu une disposition par défaut (rangées de tables). Règle celles qui ne correspondent pas : nombre de rangées, places, tableau en bas. Les salles identiques peuvent partager la même disposition.</p>
+    ${L.length?`<ul class="wzl">${L.map(r=>`<li><span><b>${esc(r.name)}</b> <span class="mut">${r.seats.length} places${r.link?' · liée':''}</span></span><a class="b" href="#salles" data-wr="${esc(r.id)}" style="text-decoration:none">Régler</a></li>`).join('')}</ul>`:'<p class="mut" style="margin:0">Aucune salle dans l\'emploi du temps.</p>'}
+    <p class="mut" style="margin:0">Tu pourras revenir sur les salles plus tard dans Configuration › Salles.</p>
+    <div class="wznav"><button class="b" data-w="prev">‹ Retour</button><button class="b pri" data-w="next">Continuer ›</button></div>`;
+  } else {
+    const ne=cl.reduce((a,c)=>a+c.students.length,0),miss=cl.filter(c=>!c.students.length);
+    body=`<h1 class="ttl">C'est prêt</h1><div class="card"><p style="margin:0"><span class="ok">✓</span> ${S.slots.length} créneaux · ${cl.length} classe${cl.length>1?'s':''} · ${ne} élève${ne>1?'s':''} · ${edtRooms().length} salle${edtRooms().length>1?'s':''}</p>
+    ${miss.length?`<p class="warnt" style="margin:0">Sans liste d'élèves : ${esc(miss.map(c=>c.name).join(', '))}. Tu pourras les ajouter dans Configuration › Classes et élèves.</p>`:''}
+    <p class="mut" style="margin:0">Tout est enregistré sur cet appareil : plus besoin de Pronote jusqu'à l'an prochain.</p></div>
+    <div class="row"><a class="b pri" href="#modifier" style="text-decoration:none">Faire mes plans de classe</a>${SYNC&&!sy.code?`<a class="b" href="#sauvegarde" style="text-decoration:none">Synchroniser avec mon téléphone</a>`:''}<a class="b" href="#accueil" style="text-decoration:none">Menu principal</a></div>`;
+  }
+  v.innerHTML=`<div class="wz"><a class="back" href="#config">‹ Configuration</a>${steps}${body}</div>`;
+  if(st===1)wzBtn(cl[wz.ci]);
+}
+function wzRes(G){return G?(G.length?`<p style="margin:0"><span class="ok">✓ ${G.length} élèves reconnus</span> : ${esc(G[0].nom+' '+G[0].prenom)} … ${esc(G[G.length-1].nom+' '+G[G.length-1].prenom)}</p>`:`<p class="warnt" style="margin:0">Aucun nom reconnu. Les élèves doivent apparaître sous la forme « NOM Prénom ».</p>`):''}
+function wzBtn(c){const b=$('#wzgo');if(!b||!c)return;const ok=wzGot&&wzGot.length;b.className='b'+(ok||c.students.length?' pri':'');b.dataset.w=ok?'stuok':'skip';b.textContent=ok?'Enregistrer et continuer ›':c.students.length?'Garder et continuer ›':'Passer pour l\'instant ›'}
+$('#v-assistant').addEventListener('change',async e=>{if(e.target.id!=='wzics')return;const f=e.target.files[0];if(!f)return;
+  try{wz.imp=readICS(await f.text())}catch(_){wz.imp={groups:[],weeksA:[],weeksB:[]}}renderWz()});
+$('#v-assistant').addEventListener('input',e=>{if(e.target.id!=='wzpaste')return;clearTimeout(wzT);wzT=setTimeout(()=>{const t=e.target.value;wzGot=t.trim()?parseNames(t):null;const r=$('#wzres');if(r)r.innerHTML=wzRes(wzGot);wzBtn(edtClasses()[wz.ci])},200)});
+let wzT=null;
+$('#v-assistant').addEventListener('click',e=>{
+  const r=e.target.closest('[data-wr]');if(r){selR=r.dataset.wr;retTo='#assistant';return}
+  const t=e.target.closest('[data-w]');if(!t)return;const a=t.dataset.w,cl=edtClasses();
+  const go=(st,ci=0)=>{wz.step=st;wz.ci=ci;wzGot=null;renderWz();window.scrollTo(0,0)};
+  if(a==='next')return go(wz.step+1);
+  if(a==='impno'){wz.imp=null;return renderWz()}
+  if(a==='impok'){const keep=new Set([...document.querySelectorAll('[data-wc]')].filter(x=>x.checked).map(x=>x.dataset.wc));if(!keep.size)return toast('Coche au moins une classe');
+    imp=wz.imp;imp.groups=imp.groups.filter(g=>keep.has(g.cls));$('#v-edt').innerHTML=[...keep].map(n=>`<input type="checkbox" data-ic="${esc(n)}" checked>`).join('');applyImport(true);wz.imp=null;return go(1)}
+  if(a==='prev'){if(wz.step===1&&wz.ci>0)return go(1,wz.ci-1);if(wz.step===2&&cl.length)return go(1,cl.length-1);return go(Math.max(0,wz.step-1))}
+  const c=cl[wz.ci],nextC=()=>wz.ci+1<cl.length?go(1,wz.ci+1):go(2);
+  if(a==='stuok'&&c&&wzGot&&wzGot.length){mergeStudents(c,wzGot,true);save('classes');toast(wzGot.length+' élèves dans '+c.name);return nextC()}
+  if(a==='skip')return nextC();
+  if(a==='hide'&&c){c.hidden=true;S.prefs.hidden=[...new Set((S.prefs.hidden||[]).concat(norm(c.name)))];saveAll();toast(c.name+' : pas de plan');wzGot=null;const n=edtClasses();return n.length&&wz.ci<n.length?go(1,wz.ci):go(2)}
+});
+
 /* ---------- configuration : accueil ---------- */
 function renderHub(){
   const {order,hidden}=menuCfg();
@@ -1227,26 +1305,26 @@ function renderHub(){
   $('#hub-sync').textContent=SYNC?(sy.code?'Synchronisation active'+(sy.last?' · '+new Date(sy.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''):'Synchronisation désactivée · fichier de sauvegarde'):(cloud?'Enregistré dans votre compte Claude · fichier':'Fichier de sauvegarde');
 }
 
-$('#v-config').addEventListener('click',async e=>{const t=e.target.closest('[data-a=newyear]');if(!t)return;e.preventDefault();
+$('#v-config').addEventListener('click',async e=>{if(e.target.closest('.wzrow')){wz={step:0,ci:0,imp:null};wzGot=null;return}const t=e.target.closest('[data-a=newyear]');if(!t)return;e.preventDefault();
   const nr=S.rooms.filter(r=>r.seats&&r.seats.length).length;
   const ans=await new Promise(res=>{openDlg(`<h2>Nouvelle année scolaire</h2><p style="margin:0">Seront effacés : l'emploi du temps, les classes, les élèves et les plans de classe.</p><p style="margin:0">Seront gardés : la disposition des salles (${nr} salle${nr>1?'s':''}), le menu, la to-do et les points.</p><p class="mut" style="margin:0">Après l'import du nouvel emploi du temps, chaque salle retrouvera sa disposition si elle porte le même nom.</p>
     <div class="row"><button class="b pri" data-r="2">Sauvegarder puis réinitialiser</button><button class="b dan" data-r="1">Réinitialiser</button><button class="b" data-r="0">Annuler</button></div>`);dlgRes=res});
   if(!ans)return;if(ans===2&&!(await dlBackup()))return toast('Réinitialisation annulée : sauvegarde non faite');
   S.slots=[];S.classes=[];const P=S.prefs;delete P.weeksA;delete P.weeksB;delete P.ref;delete P.hidden;
   selC=null;lastImp=null;pasteOpen=false;sel=null;shw=null;ctx={slotId:null,cls:null,room:null,status:'',wk:null};auto=true;
-  saveAll();renderHub();toast('Prêt pour la nouvelle année : importe le nouvel emploi du temps')});
+  saveAll();wz={step:0,ci:0,imp:null};location.hash='#assistant';toast('Prêt pour la nouvelle année')});
 
 /* ---------- navigation ---------- */
-const TABS=['accueil','config','ordre','timer','points','todo','tirage','horloge','qr','alea','plan','modifier','edt','classes','salles','sauvegarde'];
-const R={accueil:applyMenu,config:renderHub,ordre:renderOrder,timer:renderTimer,points:renderPoints,todo:renderTodo,tirage:renderTirage,horloge:renderClock,qr:renderQr,alea:renderAlea,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
+const TABS=['accueil','config','assistant','ordre','timer','points','todo','tirage','horloge','qr','alea','plan','modifier','edt','classes','salles','sauvegarde'];
+const R={accueil:applyMenu,config:renderHub,assistant:renderWz,ordre:renderOrder,timer:renderTimer,points:renderPoints,todo:renderTodo,tirage:renderTirage,horloge:renderClock,qr:renderQr,alea:renderAlea,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
 function route(){
   applyTheme();
   if(SYNC&&location.hash.startsWith('#sync=')){const c=syFromText(location.hash);history.replaceState(null,'',location.pathname+'#sauvegarde');if(c)setTimeout(()=>syJoin(c),50)}
   const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
   if(t!=='horloge')clearInterval(clkT);if(t!=='qr'){stopCam();qrRes=null}
-  document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage','horloge','qr','alea','timer'].includes(t)?t:['edt','classes','salles','ordre','sauvegarde'].includes(t)?'config':t==='config'?'hub':'plans';
-  if(t!=='salles')retPlan=false;
-  const br=$('.brand');if(br){const inCfg=['edt','classes','salles','ordre','sauvegarde'].includes(t),bk=t==='salles'&&retPlan;br.setAttribute('href',bk?'#modifier':inCfg?'#config':'#accueil');br.lastChild.textContent=bk?'‹ Modifier les plans':inCfg?'‹ Configuration':'‹ Menu principal'}window.scrollTo(0,0);
+  document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage','horloge','qr','alea','timer'].includes(t)?t:['edt','classes','salles','ordre','sauvegarde'].includes(t)?'config':t==='config'||t==='assistant'?'hub':'plans';
+  if(t!=='salles')retTo=null;
+  const br=$('.brand');if(br){const inCfg=['edt','classes','salles','ordre','sauvegarde'].includes(t),bk=t==='salles'&&retTo;br.setAttribute('href',bk?retTo:inCfg?'#config':'#accueil');br.lastChild.textContent=bk?(retTo==='#modifier'?'‹ Modifier les plans':'‹ Assistant'):inCfg?'‹ Configuration':'‹ Menu principal'}window.scrollTo(0,0);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(t==='modifier'&&auto)setCtxFromNow();R[t]();}
