@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script>window.JSQR_SRC="jsQR.js"</script>
 <title>Trousse à outils</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +42,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px max(4vw,14px);background:var(--board);color:#fff}
 .brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:40px}
-body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top,body[data-mode=tirage] .top{display:none}
+body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top,body[data-mode=tirage] .top,body[data-mode=horloge] .top,body[data-mode=qr] .top{display:none}
 body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[data-g=p]{display:none}
 .brand i{width:26px;height:18px;border-radius:3px;background:#143a6b;box-shadow:inset 0 -3px var(--chalk)}
 .top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
@@ -104,12 +105,13 @@ body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[dat
 .wkrow{margin:0 0 16px}
 </style>
 <style>
-.menu{max-width:520px;margin:0 auto;display:grid;gap:16px;padding-top:6vh}
-.menu h1{margin-bottom:10px}
-.tile{display:flex;align-items:center;gap:20px;padding:20px 22px;border-radius:18px;background:var(--pan);color:var(--ink);text-decoration:none;font-size:28px;font-weight:700;min-height:112px}
+.menu{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:4vh}
+.menu h1{margin-bottom:8px;grid-column:1/-1}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16px 10px;border-radius:18px;background:var(--pan);color:var(--ink);text-decoration:none;font-size:19px;font-weight:700;line-height:1.15;min-height:128px}
 .tile:active{background:var(--board);color:#fff}
-.tile.cfg{min-height:72px;font-size:21px;background:transparent;border:2px solid var(--line);margin-top:8px}.tile.cfg svg{width:40px;height:40px}
-.tile svg{width:64px;height:64px;flex:none}
+.tile.cfg{grid-column:1/-1;flex-direction:row;min-height:64px;font-size:19px;background:transparent;border:2px solid var(--line);margin-top:6px}.tile.cfg svg{width:34px;height:34px}
+.tile svg{width:52px;height:52px;flex:none}
+.tile small{font-size:13px;font-weight:400;color:var(--mut)}
 .pts{max-width:520px;margin:0 auto;min-height:calc(100vh - 54px);display:flex;flex-direction:column;gap:12px}
 .back{align-self:flex-start;color:var(--board);font-weight:700;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 .pts-total{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px}
@@ -127,6 +129,9 @@ body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[dat
   <a class="tile" href="#points"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="26" height="16" rx="4" fill="#1d4f91"/><rect x="34" y="4" width="26" height="16" rx="4" fill="#1d4f91" opacity=".55"/><rect x="4" y="24" width="26" height="16" rx="4" fill="#1d4f91"/><rect x="34" y="24" width="26" height="16" rx="4" fill="#1d4f91" opacity=".55"/><rect x="4" y="44" width="26" height="16" rx="4" fill="#1d4f91"/></svg>Points</a>
   <a class="tile" href="#todo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3" fill="none" stroke="#1d4f91" stroke-width="3"/><path d="M8.5 12l3 3 5-6" fill="none" stroke="#1d4f91" stroke-width="3" stroke-linecap="round"/><rect x="24" y="9" width="34" height="6" rx="3" fill="#1d4f91" opacity=".55"/><rect x="6" y="26" width="12" height="12" rx="3" fill="none" stroke="#1d4f91" stroke-width="3"/><rect x="24" y="29" width="34" height="6" rx="3" fill="#1d4f91" opacity=".55"/><rect x="6" y="46" width="12" height="12" rx="3" fill="none" stroke="#1d4f91" stroke-width="3"/><rect x="24" y="49" width="26" height="6" rx="3" fill="#1d4f91" opacity=".55"/></svg>To-do</a>
   <a class="tile" href="#tirage"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="10" fill="#1d4f91"/><circle cx="22" cy="22" r="5" fill="#fff"/><circle cx="42" cy="22" r="5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#fff"/><circle cx="22" cy="42" r="5" fill="#fff"/><circle cx="42" cy="42" r="5" fill="#fff"/></svg>Tirage au sort</a>
+  <a class="tile" href="#horloge"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#1d4f91" stroke-width="5"/><path d="M32 16v17l11 7" fill="none" stroke="#1d4f91" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Horloge</a>
+  <a class="tile" href="#qr"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#1d4f91"><rect x="6" y="6" width="20" height="20" rx="3"/><rect x="38" y="6" width="20" height="20" rx="3"/><rect x="6" y="38" width="20" height="20" rx="3"/><rect x="38" y="38" width="8" height="8"/><rect x="50" y="38" width="8" height="8"/><rect x="38" y="50" width="8" height="8"/><rect x="50" y="50" width="8" height="8"/></g><g fill="#fff"><rect x="12" y="12" width="8" height="8"/><rect x="44" y="12" width="8" height="8"/><rect x="12" y="44" width="8" height="8"/></g></svg>Scanner QR</a>
+  <a class="tile" href="https://intranet.ac-amiens.fr/" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25" fill="none" stroke="#1d4f91" stroke-width="5"/><path d="M7 32h50M32 7c-9 8-9 42 0 50M32 7c9 8 9 42 0 50" fill="none" stroke="#1d4f91" stroke-width="4"/></svg><span>Intranet Amiens<br><small>intranet.ac-amiens.fr ↗</small></span></a>
   <a class="tile cfg" href="#edt"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#536072" stroke-width="5" stroke-linecap="round"><path d="M10 16h44M10 32h44M10 48h44"/></g><g fill="#fff" stroke="#536072" stroke-width="4"><circle cx="40" cy="16" r="6"/><circle cx="22" cy="32" r="6"/><circle cx="44" cy="48" r="6"/></g></svg>Configuration</a>
 </div></section>
 <section class="view" id="v-points"><div class="pts"><div class="row" style="justify-content:space-between"><a class="back" href="#accueil">‹ Trousse à outils</a><label class="pmax">Max <input type="range" id="pmax" min="1" max="10" step="0.5"> <b id="pmaxv">4</b></label></div>
@@ -157,6 +162,22 @@ body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[dat
 .tgo:disabled{opacity:.45}
 </style>
 <section class="view" id="v-tirage"></section>
+<style>
+.clk{min-height:calc(100vh - 54px);display:flex;flex-direction:column}
+.clk-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+#ctime{font-size:clamp(84px,24vw,300px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#ctime small{font-size:.32em;color:var(--mut);font-weight:600;margin-left:.15em}
+#cdate{font-size:clamp(20px,4vw,40px);color:var(--mut)}
+#v-horloge:fullscreen{background:var(--bg);padding:20px}
+.qrv{position:relative;width:100%;aspect-ratio:1;max-height:62vh;border-radius:18px;overflow:hidden;background:#000}
+.qrv video{width:100%;height:100%;object-fit:cover;display:block}
+.qrv::after{content:"";position:absolute;inset:18%;border:4px solid rgba(255,255,255,.85);border-radius:16px}
+.qres{background:var(--pan);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.qres p{margin:0;font-size:18px;overflow-wrap:anywhere;user-select:text}
+</style>
+<section class="view" id="v-horloge"><div class="clk"><div class="row" style="justify-content:space-between"><a class="back" href="#accueil">‹ Trousse à outils</a><button class="b" id="cfull">Plein écran</button></div>
+  <div class="clk-in"><div id="ctime"></div><div id="cdate"></div></div></div></section>
+<section class="view" id="v-qr"></section>
 <section class="view" id="v-plan" aria-live="polite"></section>
 <section class="view" id="v-modifier"></section>
 
@@ -876,11 +897,51 @@ $('#v-tirage').addEventListener('click',e=>{const t=e.target.closest('[data-tc],
   if(a==='tabs'){if(tirLast){tirDrawn[tirCls]=(tirDrawn[tirCls]||[]).filter(id=>id!==tirLast);tirAbs[tirCls]=[...(tirAbs[tirCls]||[]),tirLast];tirSave()}return tirDraw()}
   if(a==='treset'){tirDrawn[tirCls]=[];tirAbs[tirCls]=[];tirSave();tirLast=null;return renderTirage()}});
 
+/* ---------- horloge ---------- */
+let clkT=null;
+function tickClock(){const d=new Date();$('#ctime').innerHTML=`${pad(d.getHours())}:${pad(d.getMinutes())}<small>${pad(d.getSeconds())}</small>`;const ds=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});$('#cdate').textContent=ds.charAt(0).toUpperCase()+ds.slice(1)}
+function renderClock(){tickClock();clearInterval(clkT);clkT=setInterval(tickClock,1000)}
+$('#cfull').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#v-horloge').requestFullscreen()}catch(e){toast('Plein écran indisponible ici')}});
+
+/* ---------- scanner QR ---------- */
+let qrStream=null,qrRes=null,qrRaf=0,qrBusy=false;
+function loadJsQR(){if(window.jsQR)return Promise.resolve();return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=window.JSQR_SRC||'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+function stopCam(){cancelAnimationFrame(qrRaf);if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}}
+function renderQr(){
+  const v=$('#v-qr'),url=qrRes&&/^https?:\/\//i.test(qrRes)?qrRes:null;
+  v.innerHTML=`<div class="td"><a class="back" href="#accueil">‹ Trousse à outils</a>
+    ${qrRes!==null?`<div class="qres"><p id="qrtxt"></p><div class="row">${url?'<a class="b pri" id="qrgo" target="_blank" rel="noopener">Ouvrir le lien</a>':''}<button class="b" data-a="qrcopy">Copier</button><button class="b" data-a="qragain">Scanner un autre code</button></div></div>`
+    :`${qrStream?'<div class="qrv"><video id="qrvid" playsinline muted autoplay></video></div><p class="mut" style="margin:0;text-align:center">Visez le QR code.</p>':''}
+      <div class="row">${qrStream?'<button class="b" data-a="qrstop">Arrêter la caméra</button>':'<button class="tgo" data-a="qrcam" style="flex:1">Ouvrir la caméra</button>'}</div>
+      <label class="b file" style="align-self:flex-start">Ou prendre une photo du code<input type="file" id="qrfile" accept="image/*" capture="environment"></label>`}</div>`;
+  if(qrRes!==null){$('#qrtxt').textContent=qrRes;if(url)$('#qrgo').href=url}
+  if(qrStream){const vid=$('#qrvid');vid.srcObject=qrStream;vid.play().catch(()=>{});scanLoop(vid)}
+}
+function scanLoop(vid){const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});let last=0;
+  const step=ts=>{if(!qrStream)return;qrRaf=requestAnimationFrame(step);if(ts-last<120||vid.readyState<2||!window.jsQR)return;last=ts;
+    const k=Math.min(1,640/vid.videoWidth),w=Math.round(vid.videoWidth*k),h=Math.round(vid.videoHeight*k);if(!w||!h)return;cv.width=w;cv.height=h;g.drawImage(vid,0,0,w,h);
+    const r=jsQR(g.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r&&r.data){qrFound(r.data)}};
+  qrRaf=requestAnimationFrame(step)}
+function qrFound(txt){stopCam();qrRes=txt;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}renderQr()}
+$('#v-qr').addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+  if(a==='qrcam'){if(qrBusy)return;qrBusy=true;try{await loadJsQR();qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});renderQr()}
+    catch(err){stopCam();toast(window.jsQR?'Caméra indisponible ici : prenez plutôt une photo du code':'Lecteur de QR code indisponible (hors connexion ?)')}finally{qrBusy=false}return}
+  if(a==='qrstop'){stopCam();return renderQr()}
+  if(a==='qragain'){qrRes=null;return renderQr()}
+  if(a==='qrcopy'){try{await navigator.clipboard.writeText(qrRes);toast('Copié')}catch(_){toast('Copie refusée : sélectionnez le texte')}}});
+$('#v-qr').addEventListener('change',async e=>{if(e.target.id!=='qrfile')return;const f=e.target.files[0];if(!f)return;
+  try{await loadJsQR();const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const g=cv.getContext('2d');g.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);const r=jsQR(g.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});
+    if(r&&r.data)qrFound(r.data);else toast('Aucun QR code trouvé sur la photo')}
+  catch(_){toast('Lecture impossible')}});
+
 /* ---------- navigation ---------- */
-const TABS=['accueil','points','todo','tirage','plan','modifier','edt','classes','salles','sauvegarde'];
-const R={accueil:()=>{},points:renderPoints,todo:renderTodo,tirage:renderTirage,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
+const TABS=['accueil','points','todo','tirage','horloge','qr','plan','modifier','edt','classes','salles','sauvegarde'];
+const R={accueil:()=>{},points:renderPoints,todo:renderTodo,tirage:renderTirage,horloge:renderClock,qr:renderQr,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
 function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
-  document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage'].includes(t)?t:['edt','classes','sauvegarde'].includes(t)?'config':'plans';window.scrollTo(0,0);
+  if(t!=='horloge')clearInterval(clkT);if(t!=='qr'){stopCam();qrRes=null}
+  document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage','horloge','qr'].includes(t)?t:['edt','classes','sauvegarde'].includes(t)?'config':'plans';window.scrollTo(0,0);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(t==='modifier'&&auto)setCtxFromNow();R[t]();}
