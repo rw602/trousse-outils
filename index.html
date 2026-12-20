@@ -400,10 +400,10 @@ function save(part){
 const saveAll=()=>PARTS.forEach(save);
 function push(part){
   const body={v:S[part]};const js=JSON.stringify(body);
-  if(lastSent[part]===js){setSt('Enregistré dans votre compte');return}
+  if(lastSent[part]===js){setSt('Enregistré dans le compte');return}
   lastSent[part]=js;
   chains[part]=(chains[part]||Promise.resolve()).then(()=>ref(part).set(body)).then(()=>{
-    if(!Object.values(timers).some(Boolean))setSt('Enregistré dans votre compte');
+    if(!Object.values(timers).some(Boolean))setSt('Enregistré dans le compte');
   }).catch(e=>{lastSent[part]=null;setSt(e&&e.code==='quota_exceeded'?'Espace plein : non enregistré en ligne':'Non enregistré en ligne (copie locale gardée)')});
 }
 const hasData=()=>S.slots.length||S.rooms.length||S.classes.length;
@@ -421,9 +421,9 @@ async function initCloud(){
     const snaps=await Promise.all(PARTS.map(p=>ref(p).get()));clearTimeout(tm);cloud=true;
     if(snaps.some(s=>s.exists)){
       PARTS.forEach((p,i)=>{const s=snaps[i];if(s.exists&&s.data().v!==undefined){S[p]=clone(s.data().v);lastSent[p]=JSON.stringify({v:S[p]})}});
-      normalize();saveLocal();setCtxFromNow();route();setSt('Enregistré dans votre compte');
+      normalize();saveLocal();setCtxFromNow();route();setSt('Enregistré dans le compte');
     }else if(hasData())PARTS.forEach(push);
-    else setSt('Enregistré dans votre compte');
+    else setSt('Enregistré dans le compte');
     PARTS.forEach(p=>ref(p).onSnapshot(s=>{
       if(!s.exists||s.metadata.fromCache||s.metadata.hasPendingWrites||timers[p])return;
       const v=s.data().v,js=JSON.stringify({v});
@@ -760,7 +760,7 @@ function renderEdt(){
   v.innerHTML=`<div class="head"><h1 class="ttl">Emploi du temps</h1><label class="b pri file">Importer le fichier .ics<input type="file" id="icsf" accept=".ics,text/calendar"></label></div>${impHtml}
   ${L.length?`<div class="row wkrow"><span>Cette semaine est une</span><div class="seg" role="group" aria-label="Semaine en cours">${['A','B'].map(t=>`<button class="b${weekType()===t?' on':''}" data-a="set${t}">semaine ${t}</button>`).join('')}</div><button class="b" data-a="swapAB">Permuter A et B</button></div>
   ${ttGrid(L,days,nowId)}
-  <button class="b" data-a="adds" style="margin-top:8px">+ Ajouter un créneau</button>`:imp?'':'<p class="mut">Importez le fichier iCal exporté de Pronote.</p>'}`;
+  <button class="b" data-a="adds" style="margin-top:8px">+ Ajouter un créneau</button>`:imp?'':'<p class="mut">Aucun emploi du temps importé.</p>'}`;
 }
 function applyImport(replace){
   const boxes=[...document.querySelectorAll('[data-ic]')],keep=new Set(boxes.filter(x=>x.checked).map(x=>x.dataset.ic));
@@ -788,7 +788,7 @@ $('#dlg').addEventListener('submit',e=>{
   if(e.target.id==='linkf'){e.preventDefault();const r=rById(selR);if(!r)return closeDlg();const ids=[...e.target.querySelectorAll('input:checked')].map(x=>x.value);linkRooms(r,ids);save('rooms');save('classes');closeDlg();toast(ids.length?'Disposition assignée à '+ids.length+' salle'+(ids.length>1?'s':''):'Salle déliée');return renderRooms()}
   if(e.target.id!=='slotf')return;e.preventDefault();const f=new FormData(e.target),id=e.target.dataset.id;
   const s=f.get('s'),en=f.get('e');if(!(s<en)){toast("L'heure de fin doit suivre le début");return}
-  const c=classByName(f.get('cls'),true);if(!c){toast('Indiquez une classe');return}
+  const c=classByName(f.get('cls'),true);if(!c){toast('Classe manquante');return}
   const r=roomByName(f.get('room'),true);
   const o={d:+f.get('d'),s,e:en,cls:c.id,room:r?r.id:'',lab:String(f.get('lab')||'').trim(),sem:f.get('sem')};
   if(id)Object.assign(S.slots.find(x=>x.id===id),o);else S.slots.push(Object.assign({id:rid()},o));
@@ -882,7 +882,7 @@ function renderClasses(){
   v.innerHTML=`${head}<div class="tabs">${L.map(x=>`<button class="li${x.id===selC?' on':''}" data-c="${x.id}"><span>${esc(x.name)}</span><span>${x.students.length}</span></button>`).join('')}</div>
   <div class="detail" style="max-width:760px">
     <div class="head" style="margin:0"><h2 style="font-size:24px;margin:0">${esc(c.name)}</h2><div class="row"><button class="b" data-a="pastego">Coller une liste</button><label class="b pri file">Importer un CSV<input type="file" id="csvf" accept=".csv,.txt,text/csv"></label></div></div>
-    ${pasteOpen?`<div class="card"><textarea id="paste" rows="6" placeholder="Collez ici la liste (un élève par ligne : NOM Prénom)"></textarea><div class="row" style="margin-top:8px"><button class="b pri" data-a="pasteok">Remplacer la liste</button><button class="b" data-a="pasteno">Annuler</button></div></div>`:''}
+    ${pasteOpen?`<div class="card"><textarea id="paste" rows="6" placeholder="Coller ici la liste (un élève par ligne : NOM Prénom)"></textarea><div class="row" style="margin-top:8px"><button class="b pri" data-a="pasteok">Remplacer la liste</button><button class="b" data-a="pasteno">Annuler</button></div></div>`:''}
     ${lastImp&&lastImp.c===c.id?`<p class="note" style="margin:0">Importé depuis ${esc(lastImp.file)}. <button class="b" data-a="undoimp">Annuler l'import</button></p>`:''}
     <div>${c.students.length?`<table class="stu"><thead><tr><th>Prénom</th><th>Nom</th><th>Devant</th><th></th></tr></thead><tbody>${c.students.map(s=>`<tr><td><input data-sid="${s.id}" data-f="prenom" value="${esc(s.prenom)}" aria-label="Prénom"></td><td><input data-sid="${s.id}" data-f="nom" value="${esc(s.nom)}" aria-label="Nom"></td><td><input type="checkbox" data-sid="${s.id}" data-f="dev"${s.dev?' checked':''} aria-label="Placer devant"></td><td><button class="b" data-del="${s.id}" aria-label="Supprimer">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin:0">Aucun élève.</p>'}
       <button class="b" data-a="addst" style="margin-top:8px">+ Ajouter un élève</button></div>
@@ -907,7 +907,7 @@ cv2.addEventListener('click',async e=>{
   if(a==='addst'){c.students.push({id:rid(),prenom:'',nom:''});save('classes');renderClasses();const ins=cv2.querySelectorAll('[data-f="prenom"]');ins[ins.length-1].focus();return}
   if(a==='hidec'){c.hidden=true;S.prefs.hidden=[...new Set((S.prefs.hidden||[]).concat(norm(c.name)))];selC=null;lastImp=null;pasteOpen=false;if(auto)setCtxFromNow();saveAll();toast(c.name+' masquée');return renderClasses()}
   if(t.dataset.unhide){const h=cById(t.dataset.unhide);if(h){h.hidden=false;S.prefs.hidden=(S.prefs.hidden||[]).filter(n=>n!==norm(h.name));selC=h.id;saveAll();toast(h.name+' affichée')}return renderClasses()}
-  if(a==='addsep'){const x=$('#sa').value,y=$('#sb').value;if(x===y){toast('Choisissez deux élèves différents');return}if(!c.sep.some(p=>p.includes(x)&&p.includes(y)))c.sep.push([x,y]);save('classes');return renderClasses()}
+  if(a==='addsep'){const x=$('#sa').value,y=$('#sb').value;if(x===y){toast('Deux élèves différents sont nécessaires');return}if(!c.sep.some(p=>p.includes(x)&&p.includes(y)))c.sep.push([x,y]);save('classes');return renderClasses()}
 });
 cv2.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='csvf'){const f=t.files[0],c=cById(selC);if(f&&c)importCsvInto(c,f)}});
@@ -967,7 +967,7 @@ async function dlBackup(){const r0=await saveFile('trousse-sauvegarde-'+new Date
   if(r0==='ok'){S.prefs.lastBackup=Date.now();save('prefs');toast('Sauvegarde enregistrée');return true}if(r0==='fail')toast('Enregistrement impossible ici');return false}
 function renderBackup(){
   $('#v-sauvegarde').innerHTML=`<h1 class="ttl" style="margin-bottom:14px">Synchronisation et sauvegarde</h1>${SYNC?syncCard():''}<h2 style="font-size:20px;margin:0 0 8px">Sauvegarde dans un fichier</h2>
-  <p class="mut" style="margin:0 0 14px">${cloud?'Données enregistrées dans votre compte Claude.':SYNC&&sy.code?'Une copie de vos données reste aussi sur cet appareil.':'Données enregistrées sur cet appareil uniquement.'}${S.prefs.lastBackup?' Dernière sauvegarde : '+new Date(S.prefs.lastBackup).toLocaleDateString('fr-FR')+'.':''}</p>
+  <p class="mut" style="margin:0 0 14px">${cloud?'Données enregistrées dans le compte Claude.':SYNC&&sy.code?'Une copie des données reste aussi sur cet appareil.':'Données enregistrées sur cet appareil uniquement.'}${S.prefs.lastBackup?' Dernière sauvegarde : '+new Date(S.prefs.lastBackup).toLocaleDateString('fr-FR')+'.':''}</p>
   <div class="row"><button class="b${SYNC?'':' pri'}" data-a="dl">Télécharger une sauvegarde</button><label class="b file">Restaurer<input type="file" id="rest" accept=".json,application/json"></label><button class="b dan" data-a="all">Tout effacer</button></div>`;
   if(SYNC&&sy.code&&syShow)loadQrGen().then(()=>{const el=$('#syqr');if(el&&sy.code)el.innerHTML=syQrSvg(syLink(sy.code))}).catch(()=>{});
 }
@@ -977,7 +977,7 @@ bv.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='all'&&await ask('Effacer toutes les données de la page ?','Tout effacer',true)){S={slots:[],rooms:[],classes:[],prefs:{flip:true,v2:true},todo:S.todo};saveAll();renderBackup()}});
 bv.addEventListener('change',async e=>{if(e.target.id!=='rest')return;const f=e.target.files[0];if(!f)return;
   try{const j=JSON.parse(await f.text());if(!Array.isArray(j.classes)||!Array.isArray(j.rooms))throw 0;
-    if(!await ask('Remplacer toutes vos données par celles du fichier ?','Restaurer',true))return;
+    if(!await ask('Remplacer toutes les données par celles du fichier ?','Restaurer',true))return;
     S={slots:j.slots||[],rooms:j.rooms,classes:j.classes,prefs:j.prefs||{flip:true,v2:true},todo:j.todo||S.todo};normalize();saveAll();setCtxFromNow();toast('Données restaurées');renderBackup();
   }catch(_){toast("Ce fichier n'est pas une sauvegarde valide")}});
 
@@ -1067,7 +1067,7 @@ function renderQr(){
   const v=$('#v-qr'),url=qrRes&&/^https?:\/\//i.test(qrRes)?qrRes:null;
   v.innerHTML=`<div class="td"><a class="back" href="#accueil">‹ Menu principal</a>
     ${qrRes!==null?`<div class="qres"><p id="qrtxt"></p><div class="row">${url?'<a class="b pri" id="qrgo" target="_blank" rel="noopener">Ouvrir le lien</a>':''}${SYNC&&syFromText(qrRes)?'<button class="b pri" data-a="qrsync">Utiliser ce code de synchronisation</button>':''}<button class="b" data-a="qrcopy">Copier</button><button class="b" data-a="qragain">Scanner un autre code</button></div></div>`
-    :`${qrStream?'<div class="qrv"><video id="qrvid" playsinline muted autoplay></video></div><p class="mut" style="margin:0;text-align:center">Visez le QR code.</p>':''}
+    :`${qrStream?'<div class="qrv"><video id="qrvid" playsinline muted autoplay></video></div><p class="mut" style="margin:0;text-align:center">Viser le QR code.</p>':''}
       <div class="row">${qrStream?'<button class="b" data-a="qrstop">Arrêter la caméra</button>':'<button class="tgo" data-a="qrcam" style="flex:1">Ouvrir la caméra</button>'}</div>
       <label class="b file" style="align-self:flex-start">Ou prendre une photo du code<input type="file" id="qrfile" accept="image/*" capture="environment"></label>`}</div>`;
   if(qrRes!==null){$('#qrtxt').textContent=qrRes;if(url)$('#qrgo').href=url}
@@ -1081,11 +1081,11 @@ function scanLoop(vid){const cv=document.createElement('canvas'),g=cv.getContext
 function qrFound(txt){stopCam();qrRes=txt;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}renderQr()}
 $('#v-qr').addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
   if(a==='qrcam'){if(qrBusy)return;qrBusy=true;try{await loadJsQR();qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});renderQr()}
-    catch(err){stopCam();toast(window.jsQR?'Caméra indisponible ici : prenez plutôt une photo du code':'Lecteur de QR code indisponible (hors connexion ?)')}finally{qrBusy=false}return}
+    catch(err){stopCam();toast(window.jsQR?'Caméra indisponible ici : utiliser une photo du code':'Lecteur de QR code indisponible (hors connexion ?)')}finally{qrBusy=false}return}
   if(a==='qrsync'){const c=syFromText(qrRes);qrRes=null;location.hash='sauvegarde';setTimeout(()=>syJoin(c),50);return}
   if(a==='qrstop'){stopCam();return renderQr()}
   if(a==='qragain'){qrRes=null;return renderQr()}
-  if(a==='qrcopy'){try{await navigator.clipboard.writeText(qrRes);toast('Copié')}catch(_){toast('Copie refusée : sélectionnez le texte')}}});
+  if(a==='qrcopy'){try{await navigator.clipboard.writeText(qrRes);toast('Copié')}catch(_){toast('Copie refusée : sélectionner le texte manuellement')}}});
 $('#v-qr').addEventListener('change',async e=>{if(e.target.id!=='qrfile')return;const f=e.target.files[0];if(!f)return;
   try{await loadJsQR();const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
     const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;
@@ -1145,15 +1145,15 @@ function syQrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.
 const syLink=c=>location.origin+location.pathname+'#sync='+c;
 function syncCard(){
   if(!sy.code)return`<div class="card" style="margin-bottom:22px"><h2>Synchronisation entre appareils</h2>
-    <p class="mut" style="margin:0 0 12px;font-size:15px">Un code personnel relie vos appareils. Vos données sont chiffrées avant d'être envoyées : sans le code, personne ne peut les lire.</p>
+    <p class="mut" style="margin:0 0 12px;font-size:15px">Un code personnel relie les appareils. Les données sont chiffrées avant l'envoi : sans le code, elles restent illisibles.</p>
     <div class="row" style="margin-bottom:10px"><button class="b pri" data-a="sycreate">Créer un code</button></div>
-    <div class="row" style="flex-wrap:nowrap"><input id="sycode" placeholder="J'ai déjà un code : XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b" data-a="syjoin">Valider</button></div>
-    <p class="mut" style="margin:8px 0 0;font-size:14px">Ou scannez le QR code d'un autre appareil avec l'outil Scanner QR.</p></div>`;
+    <div class="row" style="flex-wrap:nowrap"><input id="sycode" placeholder="Code existant : XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b" data-a="syjoin">Valider</button></div>
+    <p class="mut" style="margin:8px 0 0;font-size:14px">Ou scanner le QR code d'un autre appareil avec l'outil Scanner QR.</p></div>`;
   const when=sy.last?new Date(sy.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'jamais';
   return`<div class="card" style="margin-bottom:22px"><h2>Synchronisation active</h2>
     <p style="margin:0 0 10px;font-size:15px">${syErr&&syErr!=='absent'?`<span class="warnt" style="margin:0">${esc(syErr)}</span>`:`<span class="mut">Dernière synchronisation : ${esc(when)}</span>`}</p>
     ${syShow?`<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:12px"><div id="syqr" style="line-height:0"></div><div><div style="font-size:22px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums;user-select:all">${syFmt(sy.code)}</div>
-      <p class="mut" style="margin:6px 0 0;font-size:14px;max-width:30ch">Notez ce code ou gardez une capture du QR code : sans lui, impossible de retrouver vos données.</p></div></div>`:''}
+      <p class="mut" style="margin:6px 0 0;font-size:14px;max-width:30ch">Code à conserver (ou une capture du QR code) : sans lui, les données sont irrécupérables.</p></div></div>`:''}
     <div class="row"><button class="b" data-a="syshow">${syShow?'Masquer le code':'Afficher le code'}</button><button class="b" data-a="synow">Synchroniser maintenant</button><button class="b" data-a="syoff">Arrêter sur cet appareil</button><button class="b dan" data-a="sydel">Effacer du serveur</button></div></div>`;
 }
 async function syJoin(c){
@@ -1161,7 +1161,7 @@ async function syJoin(c){
   if(hasData()&&!await ask("Les données de cet appareil vont être remplacées par celles liées à ce code. Continuer ?",'Continuer'))return;
   sy={code:c,partT:{},last:0};syKeyCache=null;syShow=false;sySave();toast('Connexion…');
   try{await syncNow({mustExist:true});toast('Appareil synchronisé');route()}
-  catch(e){sy={code:null,partT:{},last:0};sySave();syErr='';toast(e&&e.absent?'Code inconnu : vérifiez-le':'Connexion impossible, réessayez plus tard');renderBackup()}
+  catch(e){sy={code:null,partT:{},last:0};sySave();syErr='';toast(e&&e.absent?'Code inconnu':'Connexion impossible pour le moment');renderBackup()}
 }
 $('#v-sauvegarde').addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t||!SYNC)return;const a=t.dataset.a;
   if(a==='sycreate'){sy={code:syNew(),partT:{},last:0};const now=Date.now();PARTS.forEach(p=>sy.partT[p]=now);syKeyCache=null;syShow=true;sySave();renderBackup();await syncNow();return}
@@ -1169,7 +1169,7 @@ $('#v-sauvegarde').addEventListener('click',async e=>{const t=e.target.closest('
   if(a==='syshow'){syShow=!syShow;return renderBackup()}
   if(a==='synow'){await syncNow();toast(syErr?'Échec de la synchronisation':'Synchronisé');return}
   if(a==='syoff'){if(!await ask("Arrêter la synchronisation sur cet appareil ? Les données restent sur l'appareil et sur le serveur.",'Arrêter'))return;sy={code:null,partT:{},last:0};syShow=false;sySave();return renderBackup()}
-  if(a==='sydel'){if(!await ask("Effacer vos données du serveur ? Les autres appareils ne seront plus synchronisés. Les données restent sur cet appareil.",'Effacer',true))return;
+  if(a==='sydel'){if(!await ask("Effacer les données du serveur ? Les autres appareils ne seront plus synchronisés. Les données restent sur cet appareil.",'Effacer',true))return;
     try{const {id}=await syKeys(sy.code);const r=await fetch(SYNC+'?id='+id,{method:'DELETE'});if(!r.ok)throw 0;sy={code:null,partT:{},last:0};syShow=false;sySave();toast('Données effacées du serveur');renderBackup()}catch(_){toast('Effacement impossible pour le moment')}}});
 $('#v-sauvegarde').addEventListener('keydown',e=>{if(e.target.id==='sycode'&&e.key==='Enter'){e.preventDefault();syJoin(syFromText(e.target.value))}});
 if(SYNC){let syFocusT=0;const syWake=()=>{if(Date.now()-syFocusT>15000){syFocusT=Date.now();syncNow()}};
@@ -1222,7 +1222,7 @@ $('#tgo').addEventListener('click',()=>{
   try{if(!tmAudio){const C=window.AudioContext||window.webkitAudioContext;if(C)tmAudio=new C()}if(tmAudio&&tmAudio.state==='suspended')tmAudio.resume()}catch(e){}
   if(tmRun){tmRun=false;clearInterval(tmInt);tmLeft=Math.max(0,(tmEnd-Date.now())/1000);tmWake(false);return tmShow()}
   if(!(tmEnd>0)||tmLeft<=0){if(!(tmEnd>0))tmSetFromInputs();else tmLeft=tmTotal}
-  if(tmTotal<=0){toast('Choisissez une durée');return}
+  if(tmTotal<=0){toast('Aucune durée choisie');return}
   tmEnd=Date.now()+tmLeft*1000;tmRun=true;clearInterval(tmInt);tmInt=setInterval(tmTick,200);tmWake(true);tmShow()});
 $('#treset').addEventListener('click',()=>{tmRun=false;clearInterval(tmInt);tmWake(false);tmEnd=0;tmLeft=tmTotal;renderTimer()});
 $('#v-timer').addEventListener('click',e=>{const a=e.target.closest('[data-tadj]'),pr=e.target.closest('[data-tpre]');if(a)return tmSetTotal(tmTotal+(+a.dataset.tadj));if(pr)return tmSetTotal(+pr.dataset.tpre)});
@@ -1240,43 +1240,43 @@ function renderWz(){
   if(st===0){
     const I=wz.imp;
     body=`<h1 class="ttl">Emploi du temps</h1>
-    ${S.slots.length&&!I?`<div class="card"><p style="margin:0"><span class="ok">✓</span> Emploi du temps déjà importé : ${S.slots.length} créneaux, ${cl.length} classe${cl.length>1?'s':''}.</p><div class="row"><button class="b pri" data-w="next">Garder et continuer</button></div></div><p class="mut" style="margin:0">Ou remplace-le par un nouveau fichier :</p>`:''}
-    ${I?(I.groups.length?`<div class="card"><p style="margin:0"><b>${I.groups.length} créneaux trouvés.</b> Décoche les classes à ne pas importer.</p>
+    ${S.slots.length&&!I?`<div class="card"><p style="margin:0"><span class="ok">✓</span> Emploi du temps déjà importé : ${S.slots.length} créneaux, ${cl.length} classe${cl.length>1?'s':''}.</p><div class="row"><button class="b pri" data-w="next">Garder et continuer</button></div></div><p class="mut" style="margin:0">Ou le remplacer par un nouveau fichier :</p>`:''}
+    ${I?(I.groups.length?`<div class="card"><p style="margin:0"><b>${I.groups.length} créneaux trouvés.</b> Décocher les classes à ne pas importer.</p>
       <div class="ckl">${[...new Set(I.groups.map(g=>g.cls))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})).map(n=>`<label><input type="checkbox" data-wc="${esc(n)}" checked>${esc(n)}</label>`).join('')}</div>
       <div class="row"><button class="b pri" data-w="impok">Importer et continuer</button><button class="b" data-w="impno">Changer de fichier</button></div></div>`
-      :`<p class="warnt" style="margin:0">Aucun cours trouvé dans ce fichier. Vérifie qu'il s'agit bien du fichier .ics exporté de Pronote.</p>`):''}
-    ${I&&I.groups.length?'':`<div class="card"><h2 style="margin:0">Dans Pronote</h2><ol class="how"><li>Ouvre ton <b>emploi du temps</b>.</li><li>Clique sur l'icône <b>iCal</b> (le petit calendrier, en haut à droite de la grille).</li><li>Choisis <b>Exporter</b> / <b>Télécharger</b> : un fichier <b>.ics</b> est enregistré.</li></ol>
+      :`<p class="warnt" style="margin:0">Aucun cours trouvé dans ce fichier. Le fichier attendu est le .ics exporté de Pronote.</p>`):''}
+    ${I&&I.groups.length?'':`<div class="card"><h2 style="margin:0">Dans Pronote</h2><ol class="how"><li>Ouvrir l'<b>emploi du temps</b>.</li><li>Cliquer sur l'icône <b>iCal</b>, en haut à droite de la grille.</li><li><b>Exporter</b> / <b>télécharger</b> le fichier <b>.ics</b>.</li></ol>
       <label class="b pri file" style="align-self:flex-start">Choisir le fichier .ics<input type="file" id="wzics" accept=".ics,text/calendar"></label></div>`}`;
   } else if(st===1){
     if(!cl.length){wz.step=2;return renderWz()}
     if(wz.ci>=cl.length)wz.ci=cl.length-1;
     const c=cl[wz.ci],G=wzGot;
     body=`<h1 class="ttl">Élèves · ${esc(c.name)} <span class="mut" style="font-size:18px;font-weight:400">${wz.ci+1} / ${cl.length}</span></h1>
-    ${c.students.length&&!G?`<p style="margin:0"><span class="ok">✓</span> ${c.students.length} élèves déjà enregistrés. Tu peux passer à la suite ou coller une nouvelle liste.</p>`:''}
-    <div class="card"><h2 style="margin:0">Dans Pronote</h2><ol class="how"><li>Ouvre la <b>liste des élèves</b> de ${esc(c.name)}.</li><li>Sélectionne toute la page : <kbd>Ctrl</kbd> + <kbd>A</kbd> (sur Mac <kbd>⌘</kbd> + <kbd>A</kbd>), puis copie : <kbd>Ctrl</kbd> + <kbd>C</kbd>.</li><li>Colle ici : <kbd>Ctrl</kbd> + <kbd>V</kbd>. Le reste de la page est ignoré.</li></ol>
-      <textarea id="wzpaste" placeholder="Colle ici la page Pronote (ou un élève par ligne : NOM Prénom)"></textarea>
+    ${c.students.length&&!G?`<p style="margin:0"><span class="ok">✓</span> ${c.students.length} élèves déjà enregistrés. Coller une nouvelle liste pour la remplacer, ou passer à la suite.</p>`:''}
+    <div class="card"><h2 style="margin:0">Dans Pronote</h2><ol class="how"><li>Ouvrir la <b>liste des élèves</b> de ${esc(c.name)}.</li><li>Tout sélectionner (<kbd>Ctrl</kbd> + <kbd>A</kbd>, ou <kbd>⌘</kbd> + <kbd>A</kbd> sur Mac), puis copier (<kbd>Ctrl</kbd> + <kbd>C</kbd>).</li><li>Coller ci-dessous (<kbd>Ctrl</kbd> + <kbd>V</kbd>) : seuls les noms d'élèves sont retenus.</li></ol>
+      <textarea id="wzpaste" placeholder="Coller ici la page Pronote (ou un élève par ligne : NOM Prénom)"></textarea>
       <div id="wzres">${wzRes(G)}</div></div>
     <div class="wznav"><button class="b" data-w="prev">‹ Retour</button><div class="row">
       <button class="b" data-w="hide">Pas de plan pour ${esc(c.name)}</button>
       <button id="wzgo" class="b"></button></div></div>`;
   } else if(st===2){
     const L=edtRooms();
-    body=`<h1 class="ttl">Salles</h1><p style="margin:0">Chaque salle a reçu une disposition par défaut (rangées de tables). Règle celles qui ne correspondent pas : nombre de rangées, places, tableau en bas. Les salles identiques peuvent partager la même disposition.</p>
+    body=`<h1 class="ttl">Salles</h1><p style="margin:0">Chaque salle a reçu une disposition par défaut en rangées. Ajuster celles qui ne correspondent pas à la réalité ; des salles identiques peuvent partager la même disposition.</p>
     ${L.length?`<ul class="wzl">${L.map(r=>`<li><span><b>${esc(r.name)}</b> <span class="mut">${r.seats.length} places${r.link?' · liée':''}</span></span><a class="b" href="#salles" data-wr="${esc(r.id)}" style="text-decoration:none">Régler</a></li>`).join('')}</ul>`:'<p class="mut" style="margin:0">Aucune salle dans l\'emploi du temps.</p>'}
-    <p class="mut" style="margin:0">Tu pourras revenir sur les salles plus tard dans Configuration › Salles.</p>
+    <p class="mut" style="margin:0">Les salles restent modifiables dans Configuration › Salles.</p>
     <div class="wznav"><button class="b" data-w="prev">‹ Retour</button><button class="b pri" data-w="next">Continuer ›</button></div>`;
   } else {
     const ne=cl.reduce((a,c)=>a+c.students.length,0),miss=cl.filter(c=>!c.students.length);
-    body=`<h1 class="ttl">C'est prêt</h1><div class="card"><p style="margin:0"><span class="ok">✓</span> ${S.slots.length} créneaux · ${cl.length} classe${cl.length>1?'s':''} · ${ne} élève${ne>1?'s':''} · ${edtRooms().length} salle${edtRooms().length>1?'s':''}</p>
-    ${miss.length?`<p class="warnt" style="margin:0">Sans liste d'élèves : ${esc(miss.map(c=>c.name).join(', '))}. Tu pourras les ajouter dans Configuration › Classes et élèves.</p>`:''}
-    <p class="mut" style="margin:0">Tout est enregistré sur cet appareil : plus besoin de Pronote jusqu'à l'an prochain.</p></div>
-    <div class="row"><a class="b pri" href="#modifier" style="text-decoration:none">Faire mes plans de classe</a>${SYNC&&!sy.code?`<a class="b" href="#sauvegarde" style="text-decoration:none">Synchroniser avec mon téléphone</a>`:''}<a class="b" href="#accueil" style="text-decoration:none">Menu principal</a></div>`;
+    body=`<h1 class="ttl">Configuration terminée</h1><div class="card"><p style="margin:0"><span class="ok">✓</span> ${S.slots.length} créneaux · ${cl.length} classe${cl.length>1?'s':''} · ${ne} élève${ne>1?'s':''} · ${edtRooms().length} salle${edtRooms().length>1?'s':''}</p>
+    ${miss.length?`<p class="warnt" style="margin:0">Sans liste d'élèves : ${esc(miss.map(c=>c.name).join(', '))}. Elles peuvent être complétées dans Configuration › Classes et élèves.</p>`:''}
+    <p class="mut" style="margin:0">Données enregistrées sur cet appareil : Pronote n'est plus nécessaire jusqu'à la prochaine rentrée.</p></div>
+    <div class="row"><a class="b pri" href="#modifier" style="text-decoration:none">Faire les plans de classe</a>${SYNC&&!sy.code?`<a class="b" href="#sauvegarde" style="text-decoration:none">Synchroniser avec un autre appareil</a>`:''}<a class="b" href="#accueil" style="text-decoration:none">Menu principal</a></div>`;
   }
   v.innerHTML=`<div class="wz"><a class="back" href="#config">‹ Configuration</a>${steps}${body}</div>`;
   if(st===1)wzBtn(cl[wz.ci]);
 }
 function wzRes(G){return G?(G.length?`<p style="margin:0"><span class="ok">✓ ${G.length} élèves reconnus</span> : ${esc(G[0].nom+' '+G[0].prenom)} … ${esc(G[G.length-1].nom+' '+G[G.length-1].prenom)}</p>`:`<p class="warnt" style="margin:0">Aucun nom reconnu. Les élèves doivent apparaître sous la forme « NOM Prénom ».</p>`):''}
-function wzBtn(c){const b=$('#wzgo');if(!b||!c)return;const ok=wzGot&&wzGot.length;b.className='b'+(ok||c.students.length?' pri':'');b.dataset.w=ok?'stuok':'skip';b.textContent=ok?'Enregistrer et continuer ›':c.students.length?'Garder et continuer ›':'Passer pour l\'instant ›'}
+function wzBtn(c){const b=$('#wzgo');if(!b||!c)return;const ok=wzGot&&wzGot.length;b.className='b'+(ok||c.students.length?' pri':'');b.dataset.w=ok?'stuok':'skip';b.textContent=ok?'Enregistrer et continuer ›':c.students.length?'Garder et continuer ›':'Passer ›'}
 $('#v-assistant').addEventListener('change',async e=>{if(e.target.id!=='wzics')return;const f=e.target.files[0];if(!f)return;
   try{wz.imp=readICS(await f.text())}catch(_){wz.imp={groups:[],weeksA:[],weeksB:[]}}renderWz()});
 $('#v-assistant').addEventListener('input',e=>{if(e.target.id!=='wzpaste')return;clearTimeout(wzT);wzT=setTimeout(()=>{const t=e.target.value;wzGot=t.trim()?parseNames(t):null;const r=$('#wzres');if(r)r.innerHTML=wzRes(wzGot);wzBtn(edtClasses()[wz.ci])},200)});
@@ -1287,7 +1287,7 @@ $('#v-assistant').addEventListener('click',e=>{
   const go=(st,ci=0)=>{wz.step=st;wz.ci=ci;wzGot=null;renderWz();window.scrollTo(0,0)};
   if(a==='next')return go(wz.step+1);
   if(a==='impno'){wz.imp=null;return renderWz()}
-  if(a==='impok'){const keep=new Set([...document.querySelectorAll('[data-wc]')].filter(x=>x.checked).map(x=>x.dataset.wc));if(!keep.size)return toast('Coche au moins une classe');
+  if(a==='impok'){const keep=new Set([...document.querySelectorAll('[data-wc]')].filter(x=>x.checked).map(x=>x.dataset.wc));if(!keep.size)return toast('Aucune classe cochée');
     imp=wz.imp;imp.groups=imp.groups.filter(g=>keep.has(g.cls));$('#v-edt').innerHTML=[...keep].map(n=>`<input type="checkbox" data-ic="${esc(n)}" checked>`).join('');applyImport(true);wz.imp=null;return go(1)}
   if(a==='prev'){if(wz.step===1&&wz.ci>0)return go(1,wz.ci-1);if(wz.step===2&&cl.length)return go(1,cl.length-1);return go(Math.max(0,wz.step-1))}
   const c=cl[wz.ci],nextC=()=>wz.ci+1<cl.length?go(1,wz.ci+1):go(2);
@@ -1302,7 +1302,7 @@ function renderHub(){
   $('#hub-edt').textContent='Importer ou modifier';
   $('#hub-cls').textContent='Importer ou modifier';
   $('#hub-menu').textContent='Menu · mode jour/nuit ('+({light:'jour',dark:'nuit'}[S.prefs.theme]||'automatique')+')';
-  $('#hub-sync').textContent=SYNC?(sy.code?'Synchronisation active'+(sy.last?' · '+new Date(sy.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''):'Synchronisation désactivée · fichier de sauvegarde'):(cloud?'Enregistré dans votre compte Claude · fichier':'Fichier de sauvegarde');
+  $('#hub-sync').textContent=SYNC?(sy.code?'Synchronisation active'+(sy.last?' · '+new Date(sy.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''):'Synchronisation désactivée · fichier de sauvegarde'):(cloud?'Enregistré dans le compte Claude · fichier':'Fichier de sauvegarde');
 }
 
 $('#v-config').addEventListener('click',async e=>{if(e.target.closest('.wzrow')){wz={step:0,ci:0,imp:null};wzGot=null;return}const t=e.target.closest('[data-a=newyear]');if(!t)return;e.preventDefault();
@@ -1312,7 +1312,7 @@ $('#v-config').addEventListener('click',async e=>{if(e.target.closest('.wzrow'))
   if(!ans)return;if(ans===2&&!(await dlBackup()))return toast('Réinitialisation annulée : sauvegarde non faite');
   S.slots=[];S.classes=[];const P=S.prefs;delete P.weeksA;delete P.weeksB;delete P.ref;delete P.hidden;
   selC=null;lastImp=null;pasteOpen=false;sel=null;shw=null;ctx={slotId:null,cls:null,room:null,status:'',wk:null};auto=true;
-  saveAll();wz={step:0,ci:0,imp:null};location.hash='#assistant';toast('Prêt pour la nouvelle année')});
+  saveAll();wz={step:0,ci:0,imp:null};location.hash='#assistant';toast('Données réinitialisées pour la nouvelle année')});
 
 /* ---------- navigation ---------- */
 const TABS=['accueil','config','assistant','ordre','timer','points','todo','tirage','horloge','qr','alea','plan','modifier','edt','classes','salles','sauvegarde'];
