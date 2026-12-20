@@ -224,6 +224,30 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .file{position:relative;overflow:hidden}.file input{position:absolute;opacity:0;width:1px;height:1px}
 .week{display:grid;grid-template-columns:repeat(var(--d),minmax(160px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
 @media(max-width:700px){.week{grid-template-columns:minmax(0,1fr)}}
+.tt{display:grid;grid-template-columns:46px repeat(var(--d),minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.tt h3{margin:0;font-size:14px;font-weight:700;text-align:center;padding:8px 4px;background:var(--pan);border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.tt h3.tod{color:light-dark(#1d4f91,#86aee8)}
+.tt .th0{background:var(--pan);border-bottom:1px solid var(--line)}
+.tt-body{position:relative;height:var(--h);border-left:1px solid var(--line)}
+.tt-times{position:relative;height:var(--h)}
+.tt-times span{position:absolute;right:6px;font-size:11px;color:var(--mut);transform:translateY(-1px);font-variant-numeric:tabular-nums}
+.tt-ln{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+.tt-now{position:absolute;left:0;right:0;border-top:2px solid #d92d20;z-index:3;pointer-events:none}
+.tt-now::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:#d92d20}
+.tb{position:absolute;box-sizing:border-box;padding:4px 6px;border-radius:8px;border:1px solid transparent;overflow:hidden;cursor:pointer;font:inherit;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;color:var(--ink)}
+.tb b{font-size:14px}.tb i{font-size:12px;color:var(--mut)}.tb em{font-style:normal;font-size:10px;text-transform:uppercase;letter-spacing:.02em;color:var(--mut)}
+.tb .ab{position:absolute;right:3px;bottom:3px;font-size:10px;font-weight:700;line-height:1;padding:2px 3px;border-radius:4px;background:var(--bg);border:1px solid currentColor}
+.tb.now{box-shadow:0 0 0 2px #d92d20}
+.tb.hid{opacity:.55;background-image:repeating-linear-gradient(45deg,transparent 0 6px,light-dark(rgba(0,0,0,.05),rgba(255,255,255,.06)) 6px 12px)}
+.tb.k0{background:light-dark(#dce9f8,#1c2b40);border-color:light-dark(#b8cfee,#2c4466)}.tb.k0 .ab{color:light-dark(#1d4f91,#86aee8)}
+.tb.k1{background:light-dark(#f7f2d4,#36311a);border-color:light-dark(#e8dda2,#544b26)}.tb.k1 .ab{color:light-dark(#7a6500,#e3cf6a)}
+.tb.k2{background:light-dark(#dcf0e2,#183524);border-color:light-dark(#b2dcc0,#28543a)}.tb.k2 .ab{color:light-dark(#1f6b3a,#7fd19c)}
+.tb.k3{background:light-dark(#f8e1e8,#3a1d27);border-color:light-dark(#ecbccb,#5c2c3d)}.tb.k3 .ab{color:light-dark(#8a2346,#f09bb6)}
+.tb.k4{background:light-dark(#e8e2f7,#271f3d);border-color:light-dark(#cbbff0,#40335f)}.tb.k4 .ab{color:light-dark(#4b3591,#b8a6f0)}
+.tb.k5{background:light-dark(#f9e7d5,#3a2716);border-color:light-dark(#efc9a4,#5c3e22)}.tb.k5 .ab{color:light-dark(#8a4b10,#f0b37a)}
+.tt-pick{display:none;margin:0 0 10px}
+.tt-leg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--mut);margin:8px 0 0}
+@media(max-width:720px){.tt{grid-template-columns:42px minmax(0,1fr)}.tt>.c:not(.sel){display:none}.tt-pick{display:flex}.tt-pick .b{flex:1;padding:0 4px}}
 .day h3{font-size:16px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--board)}
 .slot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;width:100%;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-bottom:8px;cursor:pointer;font:inherit;color:var(--ink)}
 .slot .t{font-weight:700;grid-row:span 3;white-space:nowrap;line-height:1.3}
@@ -694,6 +718,25 @@ function readICS(txt){
   return{groups:out.sort(cmp),weeksA:[...A],weeksB:[...B]};
 }
 let imp=null;
+let edtDay=null;
+function ttGrid(L,days,nowId){
+  const K=1.15,t0=Math.min(...L.map(x=>mins(x.s))),t1=Math.max(...L.map(x=>mins(x.e))),H=Math.round((t1-t0)*K),y=m=>Math.round((m-t0)*K);
+  const base=id=>norm((cById(id)||{name:''}).name.replace(/[\[\]]/g,'').replace(/(\d)\s?(?:P|GR?)\s?\d+$/i,'$1')),bs=[...new Set(L.map(x=>base(x.cls)))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})),col=id=>'k'+(bs.indexOf(base(id))%6);
+  const fm=m=>Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
+  let marks=[...new Set(L.map(x=>mins(x.s)).concat([t1]))].sort((a,b)=>a-b),ms=[];marks.forEach(m=>{if(!ms.length||y(m)-y(ms[ms.length-1])>=16)ms.push(m)});
+  const now=new Date(),td=now.getDay()||7,nm=now.getHours()*60+now.getMinutes();
+  if(!days.includes(edtDay))edtDay=days.includes(td)?td:days[0];
+  const lab=x=>{const l=String(x.lab||'').trim();return l&&!/^math[ée]matiques?$/i.test(l)?`<em>${esc(l)}</em>`:''};
+  const blk=x=>{const top=y(mins(x.s)),h=Math.max(18,y(mins(x.e))-top),half=x.sem==='A'||x.sem==='B',c=cById(x.cls),r=rById(x.room);
+    const pos=`top:${top+1}px;height:${h-2}px;left:${x.sem==='B'?'calc(50% + 1px)':'3px'};${half?'width:calc(50% - 4px)':'right:3px'}`;
+    return `<button class="tb ${col(x.cls)}${x.id===nowId?' now':''}${isHid(x.cls)?' hid':''}" style="${pos}" data-s="${x.id}" title="${esc((c||{}).name||'')} · ${x.s}–${x.e}${r?' · '+esc(r.name):''}${half?' · semaine '+x.sem:''}">${lab(x)}<b>${esc((c||{}).name||'Classe ?')}</b>${r?`<i>${esc(r.name)}</i>`:''}${half?`<span class="ab">${x.sem}</span>`:''}</button>`};
+  const lines=ms.map(m=>`<div class="tt-ln" style="top:${y(m)}px"></div>`).join('');
+  return `<div class="tt-pick seg" role="group" aria-label="Jour affiché">${days.map(d=>`<button class="b${d===edtDay?' on':''}" data-a="day${d}">${DAYS[d].slice(0,3)}</button>`).join('')}</div>
+  <div class="tt" style="--d:${days.length};--h:${H}px"><div class="th0"></div>${days.map(d=>`<h3 class="c${d===edtDay?' sel':''}${d===td?' tod':''}">${DAYS[d]}</h3>`).join('')}
+  <div class="tt-times">${ms.map(m=>`<span style="top:${Math.min(H-14,y(m))}px">${fm(m)}</span>`).join('')}</div>
+  ${days.map(d=>`<div class="tt-body c${d===edtDay?' sel':''}">${lines}${L.filter(x=>x.d===d).map(blk).join('')}${d===td&&nm>=t0&&nm<=t1?`<div class="tt-now" style="top:${y(nm)}px"></div>`:''}</div>`).join('')}</div>
+  ${L.some(x=>x.sem!=='toutes')?`<p class="tt-leg"><span>Cours sur toute la largeur : toutes les semaines</span><span>Moitié gauche <b>A</b> : semaine A</span><span>Moitié droite <b>B</b> : semaine B</span></p>`:''}`;
+}
 function renderEdt(){
   const v=$('#v-edt'),L=S.slots.slice().sort(cmp),f=findCurrent(),nowId=f&&f.status==='En cours'?f.slot.id:null;
   const days=[1,2,3,4,5];if(L.some(s=>s.d===6))days.push(6);if(L.some(s=>s.d===7))days.push(7);
@@ -703,7 +746,7 @@ function renderEdt(){
     <div class="row"><button class="b pri" data-a="impok">Importer</button><button class="b" data-a="impno">Annuler</button></div></div>`:`<p class="warnt" style="margin:0 0 16px">Aucun cours trouvé dans ce fichier.</p>`):'';
   v.innerHTML=`<div class="head"><h1 class="ttl">Emploi du temps</h1><label class="b pri file">Importer le fichier .ics<input type="file" id="icsf" accept=".ics,text/calendar"></label></div>${impHtml}
   ${L.length?`<div class="row wkrow"><span>Cette semaine est une</span><div class="seg" role="group" aria-label="Semaine en cours">${['A','B'].map(t=>`<button class="b${weekType()===t?' on':''}" data-a="set${t}">semaine ${t}</button>`).join('')}</div><button class="b" data-a="swapAB">Permuter A et B</button></div>
-  <div class="week" style="--d:${days.length}">${days.map(d=>`<div class="day"><h3>${DAYS[d]}</h3>${L.filter(s=>s.d===d).map(s=>`<button class="slot${s.id===nowId?' now':''}" data-s="${s.id}"><span class="t">${s.s}<small>${s.e}</small></span><span class="c">${esc(cn(s.cls))}${isHid(s.cls)?'<span class="tag">sans plan</span>':''}${s.sem!=='toutes'?`<span class="tag">${wl(s.sem,true)}</span>`:''}</span><span class="r">${esc(rn(s.room))}</span></button>`).join('')}</div>`).join('')}</div>
+  ${ttGrid(L,days,nowId)}
   <button class="b" data-a="adds" style="margin-top:8px">+ Ajouter un créneau</button>`:imp?'':'<p class="mut">Importez le fichier iCal exporté de Pronote.</p>'}`;
 }
 function applyImport(replace){
@@ -742,6 +785,7 @@ $('#dlg').addEventListener('click',e=>{const t=e.target.closest('[data-a="dels"]
 const ev=$('#v-edt');
 ev.addEventListener('click',e=>{const t=e.target.closest('[data-s],[data-a]');if(!t)return;
   if(t.dataset.s)return slotDlg(t.dataset.s);const a=t.dataset.a;
+  if(a&&a.startsWith('day')){edtDay=+a.slice(3);return renderEdt()}
   if(a==='adds')slotDlg(null);if(a==='impok')applyImport(true);if(a==='impadd')applyImport(false);if(a==='impno'){imp=null;renderEdt()}
   if(a==='setA'||a==='setB'){const t=a.slice(3),k=isoKey(new Date()),P=S.prefs;P.weeksA=(P.weeksA||[]).filter(x=>x!==k);P.weeksB=(P.weeksB||[]).filter(x=>x!==k);(t==='A'?P.weeksA:P.weeksB).push(k);P.ref={w:isoWeek(new Date()),t};save('prefs');if(auto)setCtxFromNow();renderEdt()}
   if(a==='swapAB'){S.slots.forEach(s=>{if(s.sem!=='toutes')s.sem=other(s.sem)});const P=S.prefs,x=P.weeksA;P.weeksA=P.weeksB;P.weeksB=x;saveAll();renderEdt();toast('Semaines A et B permutées')}});
