@@ -121,6 +121,16 @@ body.pres .top{display:none}
 .tile:active{background:var(--board);color:#fff}
 .tile.cfg{grid-column:1/-1;flex-direction:row;min-height:64px;font-size:19px;background:transparent;border:2px solid var(--line);margin-top:6px}.tile.cfg svg{width:30px;height:30px;color:var(--mut)}
 .tile svg{width:52px;height:52px;flex:none;color:light-dark(#1d4f91,#86aee8)}
+.menu.odd .tile.cfg{grid-column:auto;flex-direction:column;min-height:128px;margin-top:0}.menu.odd .tile.cfg svg{width:40px;height:40px}
+@media(max-width:720px){
+  #v-accueil{padding:12px 10px max(12px,env(safe-area-inset-bottom))}
+  .menu{padding-top:0;gap:10px;height:calc(100vh - 24px);height:calc(100dvh - 12px - max(12px,env(safe-area-inset-bottom)));grid-template-rows:repeat(var(--r,5),minmax(0,1fr)) auto}
+  .tile{min-height:0;padding:8px 6px;gap:6px;font-size:17px;border-radius:16px}
+  .tile svg{width:clamp(28px,5.5vh,48px);height:clamp(28px,5.5vh,48px)}
+  .tile small{font-size:12px}
+  .tile.cfg{min-height:52px;margin-top:2px}
+  .menu.odd{grid-template-rows:repeat(var(--r,5),minmax(0,1fr))}.menu.odd .tile.cfg{min-height:0}.menu.odd .tile.cfg svg{width:clamp(24px,4.5vh,40px);height:clamp(24px,4.5vh,40px)}
+}
 .tile:active svg{color:#fff}
 .tile small{font-size:13px;font-weight:400;color:var(--mut)}
 .pts{max-width:520px;margin:0 auto;min-height:calc(100vh - 54px);display:flex;flex-direction:column;gap:12px}
@@ -1082,7 +1092,8 @@ const MENU_KEYS=['plan','points','todo','tirage','horloge','timer','qr','alea','
 const MENU_NAMES={timer:'Timer',plan:'Plans',points:'Points',todo:'To-do',tirage:'Tirage au sort',horloge:'Horloge',qr:'Scanner QR',alea:'Aléa',intranet:'Intranet Amiens'};
 function menuCfg(){const m=S.prefs.menu||{};const order=(m.order||[]).filter(k=>MENU_KEYS.includes(k));MENU_KEYS.forEach(k=>{if(!order.includes(k))order.push(k)});return{order,hidden:(m.hidden||[]).filter(k=>MENU_KEYS.includes(k))}}
 function applyMenu(){const {order,hidden}=menuCfg(),box=$('.menu'),cfg=box.querySelector('.tile.cfg');
-  order.forEach(k=>{const t=box.querySelector(`.tile[data-k="${k}"]`);if(t){box.insertBefore(t,cfg);t.style.display=hidden.includes(k)?'none':''}})}
+  order.forEach(k=>{const t=box.querySelector(`.tile[data-k="${k}"]`);if(t){box.insertBefore(t,cfg);t.style.display=hidden.includes(k)?'none':''}});
+  const n=order.filter(k=>!hidden.includes(k)).length,odd=n%2===1;box.classList.toggle('odd',odd);box.style.setProperty('--r',Math.max(1,Math.ceil(n/2)))}
 function renderOrder(){
   const {order,hidden}=menuCfg();
   $('#v-ordre').innerHTML=`<h1 class="ttl" style="margin-bottom:6px">Menu principal</h1><p class="mut" style="margin:0 0 14px">Ordre des outils et outils affichés.</p>
