@@ -19,4 +19,4 @@ Adresse : https://trousse-outils.alwaysdata.net/
 - Dépôt cloné dans `~/trousse`, racine du site : `/trousse/`, mis à jour par une tâche planifiée `git pull`.
 - Les blocs synchronisés sont dans `~/trousse-data/`.
 
-Bibliothèques et police incluses : jsQR (Apache 2.0), qrcode-generator (MIT), Plus Jakarta Sans (SIL Open Font License 1.1).
+Bibliothèques et police incluses : jsQR (Apache 2.0), qrcode-generator (MIT), Plus Jakarta Sans (SIL Open Font License 1.1), icônes Phosphor (MIT).
