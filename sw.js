@@ -1,5 +1,5 @@
 // Trousse à outils : fonctionnement hors connexion
-const V='trousse-v14';
+const V='trousse-v15';
 const SHELL=['./','./index.html','./manifest.webmanifest','./jsQR.js','./qrcode.js','./fonts/plus-jakarta-sans-latin-400-normal.woff2','./fonts/plus-jakarta-sans-latin-600-normal.woff2','./fonts/plus-jakarta-sans-latin-700-normal.woff2','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
