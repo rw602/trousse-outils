@@ -1,14 +1,22 @@
 # Trousse à outils
 
-Application web installable (téléphone, tablette, ordinateur) pour les cours, avec plusieurs outils (classes et emploi du temps communs, dans Configuration) :
+Application web installable (téléphone, tablette, ordinateur) pour les enseignants :
+plans de classe (à partir de l'emploi du temps et des listes d'élèves Pronote), compteur de points,
+to-do, tirage au sort, aléa (pièce / dé), horloge, scanner de QR code, lien vers l'intranet de l'académie d'Amiens.
 
-- **Plans** : plans de classe à partir de l'emploi du temps et des listes d'élèves exportés de Pronote ;
-- **Points** : compteur de points pour corriger les évaluations ;
-- **To-do** : mémo des choses à faire (correction, cours, exercices…) ;
-- **Tirage au sort** : désigner un élève de la classe, sans le retirer deux fois ;
-- **Aléa** : pile ou face, ou dé de 3 à 20 faces ;
-- **Horloge** à projeter, **Scanner QR** (bibliothèque jsQR, licence Apache 2.0) et lien vers l'intranet de l'académie d'Amiens.
+Adresse : https://trousse-outils.alwaysdata.net/
 
-Les données restent sur l'appareil : ce dépôt ne contient que le code.
+## Données et synchronisation
 
-Mode d'emploi : voir [LISEZMOI.md](LISEZMOI.md).
+- Les données restent sur l'appareil. Ce dépôt ne contient que le code.
+- Synchronisation facultative entre appareils par **code personnel** (Configuration > Sauvegarde) :
+  les données sont chiffrées sur l'appareil (AES-GCM, clé dérivée du code) avant l'envoi ;
+  le serveur (`sync.php`) ne stocke que des blocs illisibles, rangés hors du dossier du site.
+- Chaque personne crée son propre code : ses données sont séparées de celles des autres.
+
+## Hébergement (alwaysdata)
+
+- Dépôt cloné dans `~/trousse`, racine du site : `/trousse/`, mis à jour par une tâche planifiée `git pull`.
+- Les blocs synchronisés sont dans `~/trousse-data/`.
+
+Bibliothèques incluses : jsQR (Apache 2.0), qrcode-generator (MIT).

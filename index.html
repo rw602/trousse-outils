@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.JSQR_SRC="jsQR.js"</script>
+<script>window.JSQR_SRC="jsQR.js";window.QRGEN_SRC="qrcode.js";window.SYNC_URL="https://trousse-outils.alwaysdata.net/sync.php"</script>
 <title>Trousse à outils</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -275,7 +275,7 @@ let db=null,uid=null,cloud=false;const timers={},chains={},lastSent={};
 const setSt=t=>{$('#st').textContent=t};
 const ref=p=>db.collection('data/users/'+uid).doc(DOC[p]);
 function save(part){
-  saveLocal();
+  saveLocal();if(SYNC&&sy.code)syTouch(part);
   if(!cloud){setSt('Enregistré sur cet appareil');return}
   setSt('Enregistrement…');clearTimeout(timers[part]);
   timers[part]=setTimeout(()=>{timers[part]=null;push(part)},700);
@@ -821,9 +821,10 @@ rv.addEventListener('change',e=>{const t=e.target,r=rById(selR);if(!r)return;
 
 /* ---------- sauvegarde ---------- */
 function renderBackup(){
-  $('#v-sauvegarde').innerHTML=`<h1 class="ttl" style="margin-bottom:12px">Sauvegarde</h1>
-  <p class="mut" style="margin:0 0 14px">${cloud?'Données enregistrées dans votre compte Claude.':'Données enregistrées sur cet appareil uniquement.'}${S.prefs.lastBackup?' Dernière sauvegarde : '+new Date(S.prefs.lastBackup).toLocaleDateString('fr-FR')+'.':''}</p>
-  <div class="row"><button class="b pri" data-a="dl">Télécharger une sauvegarde</button><label class="b file">Restaurer<input type="file" id="rest" accept=".json,application/json"></label><button class="b dan" data-a="all">Tout effacer</button></div>`;
+  $('#v-sauvegarde').innerHTML=`${SYNC?syncCard():''}<h1 class="ttl" style="margin-bottom:12px">Sauvegarde</h1>
+  <p class="mut" style="margin:0 0 14px">${cloud?'Données enregistrées dans votre compte Claude.':SYNC&&sy.code?'Une copie de vos données reste aussi sur cet appareil.':'Données enregistrées sur cet appareil uniquement.'}${S.prefs.lastBackup?' Dernière sauvegarde : '+new Date(S.prefs.lastBackup).toLocaleDateString('fr-FR')+'.':''}</p>
+  <div class="row"><button class="b${SYNC?'':' pri'}" data-a="dl">Télécharger une sauvegarde</button><label class="b file">Restaurer<input type="file" id="rest" accept=".json,application/json"></label><button class="b dan" data-a="all">Tout effacer</button></div>`;
+  if(SYNC&&sy.code&&syShow)loadQrGen().then(()=>{const el=$('#syqr');if(el&&sy.code)el.innerHTML=syQrSvg(syLink(sy.code))}).catch(()=>{});
 }
 const bv=$('#v-sauvegarde');
 bv.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,js=JSON.stringify(S);
@@ -920,7 +921,7 @@ function stopCam(){cancelAnimationFrame(qrRaf);if(qrStream){qrStream.getTracks()
 function renderQr(){
   const v=$('#v-qr'),url=qrRes&&/^https?:\/\//i.test(qrRes)?qrRes:null;
   v.innerHTML=`<div class="td"><a class="back" href="#accueil">‹ Trousse à outils</a>
-    ${qrRes!==null?`<div class="qres"><p id="qrtxt"></p><div class="row">${url?'<a class="b pri" id="qrgo" target="_blank" rel="noopener">Ouvrir le lien</a>':''}<button class="b" data-a="qrcopy">Copier</button><button class="b" data-a="qragain">Scanner un autre code</button></div></div>`
+    ${qrRes!==null?`<div class="qres"><p id="qrtxt"></p><div class="row">${url?'<a class="b pri" id="qrgo" target="_blank" rel="noopener">Ouvrir le lien</a>':''}${SYNC&&syFromText(qrRes)?'<button class="b pri" data-a="qrsync">Utiliser ce code de synchronisation</button>':''}<button class="b" data-a="qrcopy">Copier</button><button class="b" data-a="qragain">Scanner un autre code</button></div></div>`
     :`${qrStream?'<div class="qrv"><video id="qrvid" playsinline muted autoplay></video></div><p class="mut" style="margin:0;text-align:center">Visez le QR code.</p>':''}
       <div class="row">${qrStream?'<button class="b" data-a="qrstop">Arrêter la caméra</button>':'<button class="tgo" data-a="qrcam" style="flex:1">Ouvrir la caméra</button>'}</div>
       <label class="b file" style="align-self:flex-start">Ou prendre une photo du code<input type="file" id="qrfile" accept="image/*" capture="environment"></label>`}</div>`;
@@ -936,6 +937,7 @@ function qrFound(txt){stopCam();qrRes=txt;try{navigator.vibrate&&navigator.vibra
 $('#v-qr').addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
   if(a==='qrcam'){if(qrBusy)return;qrBusy=true;try{await loadJsQR();qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});renderQr()}
     catch(err){stopCam();toast(window.jsQR?'Caméra indisponible ici : prenez plutôt une photo du code':'Lecteur de QR code indisponible (hors connexion ?)')}finally{qrBusy=false}return}
+  if(a==='qrsync'){const c=syFromText(qrRes);qrRes=null;location.hash='sauvegarde';setTimeout(()=>syJoin(c),50);return}
   if(a==='qrstop'){stopCam();return renderQr()}
   if(a==='qragain'){qrRes=null;return renderQr()}
   if(a==='qrcopy'){try{await navigator.clipboard.writeText(qrRes);toast('Copié')}catch(_){toast('Copie refusée : sélectionnez le texte')}}});
@@ -956,10 +958,85 @@ $('#ago').addEventListener('click',()=>{if(aBusy)return;const el=$('#ares'),fin=
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=aLabel(fin);return}
   aBusy=true;el.classList.add('spin');let n=0;const tm=setInterval(()=>{el.textContent=aLabel(aRand(aFaces));if(++n>=10){clearInterval(tm);el.textContent=aLabel(fin);el.classList.remove('spin');aBusy=false;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}},60)});
 
+/* ---------- synchronisation (version autonome) ---------- */
+const SYNC=window.SYNC_URL||null,SYALPH='23456789ABCDEFGHJKMNPQRSTVWXYZ';
+let sy={code:null,partT:{},last:0},syErr='',syShow=false,syRun=null,syAgain=false,syTimer=null,syKeyCache=null;
+try{Object.assign(sy,JSON.parse(localStorage.getItem('trousse-sync')||'{}'))}catch(e){}
+const sySave=()=>{try{localStorage.setItem('trousse-sync',JSON.stringify(sy))}catch(e){}};
+const syFmt=c=>c.match(/.{1,4}/g).join('-');
+function syClean(x){const c=String(x||'').toUpperCase().replace(/[^0-9A-Z]/g,'');return c.length===20&&[...c].every(ch=>SYALPH.includes(ch))?c:null}
+function syFromText(t){t=String(t||'');const m=t.match(/#sync=([0-9A-Za-z-]+)/);return syClean(m?m[1]:t)}
+function syNew(){let c='';const u=new Uint8Array(1);while(c.length<20){crypto.getRandomValues(u);if(u[0]<240)c+=SYALPH[u[0]%30]}return c}
+const syB64=b=>{let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)};
+const syUnB64=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+async function syKeys(code){if(syKeyCache&&syKeyCache.code===code)return syKeyCache;const te=new TextEncoder();
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('trousse-id:'+code))),id=[...h].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const base=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('trousse-key-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return syKeyCache={code,id,key}}
+async function syEnc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj))));const all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);return syB64(all)}
+async function syDec(key,s){const all=syUnB64(s);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},key,all.slice(12))))}
+function syTouch(p){sy.partT[p]=Date.now();sySave();clearTimeout(syTimer);syTimer=setTimeout(syncNow,3000)}
+function syRefresh(){const a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))route();else if($('#v-sauvegarde').classList.contains('on'))renderBackup()}
+function syncNow(opts={}){
+  if(!SYNC||!sy.code)return Promise.resolve();if(syRun){syAgain=true;return syRun}
+  syRun=(async()=>{const code=sy.code;
+    try{const {id,key}=await syKeys(code);
+      const r=await fetch(SYNC+'?id='+id,{cache:'no-store'});if(r.status!==404&&!r.ok)throw new Error('http');
+      const rem=r.status===404?null:await r.json();if(opts.mustExist&&!rem)throw{absent:true};
+      const parts=rem?((await syDec(key,rem.c)).parts||{}):{};if(sy.code!==code)return;
+      let changed=false,push=!rem;
+      for(const p of PARTS){const lt=sy.partT[p]||0,rp=parts[p];if(rp&&rp.t>lt){S[p]=rp.v;sy.partT[p]=rp.t;changed=true}else if(!rp||lt>rp.t)push=true}
+      if(changed){normalize();saveLocal()}
+      if(push){const out={};for(const p of PARTS)out[p]={t:sy.partT[p]||0,v:S[p]};
+        const w=await fetch(SYNC+'?id='+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:await syEnc(key,{parts:out}),t:Date.now(),v:1})});if(!w.ok)throw new Error('http')}
+      sy.last=Date.now();syErr='';sySave();if(changed)syRefresh();else if($('#v-sauvegarde').classList.contains('on'))renderBackup();
+    }catch(e){syErr=e&&e.absent?'absent':navigator.onLine===false?'Hors connexion : la synchronisation reprendra plus tard.':'Synchronisation impossible pour le moment.';if($('#v-sauvegarde').classList.contains('on'))renderBackup();if(opts.mustExist)throw e}
+    finally{syRun=null;if(syAgain){syAgain=false;syncNow()}}})();
+  return syRun}
+function loadQrGen(){if(window.qrcode)return Promise.resolve();return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=window.QRGEN_SRC||'qrcode.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+function syQrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="-3 -3 ${n+6} ${n+6}" width="210" height="210" role="img" aria-label="QR code du code de synchronisation"><rect x="-3" y="-3" width="${n+6}" height="${n+6}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+const syLink=c=>location.origin+location.pathname+'#sync='+c;
+function syncCard(){
+  if(!sy.code)return`<div class="card" style="margin-bottom:22px"><h2>Synchronisation entre appareils</h2>
+    <p class="mut" style="margin:0 0 12px;font-size:15px">Un code personnel relie vos appareils. Vos données sont chiffrées avant d'être envoyées : sans le code, personne ne peut les lire.</p>
+    <div class="row" style="margin-bottom:10px"><button class="b pri" data-a="sycreate">Créer un code</button></div>
+    <div class="row" style="flex-wrap:nowrap"><input id="sycode" placeholder="J'ai déjà un code : XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b" data-a="syjoin">Valider</button></div>
+    <p class="mut" style="margin:8px 0 0;font-size:14px">Ou scannez le QR code d'un autre appareil avec l'outil Scanner QR.</p></div>`;
+  const when=sy.last?new Date(sy.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'jamais';
+  return`<div class="card" style="margin-bottom:22px"><h2>Synchronisation active</h2>
+    <p style="margin:0 0 10px;font-size:15px">${syErr&&syErr!=='absent'?`<span class="warnt" style="margin:0">${esc(syErr)}</span>`:`<span class="mut">Dernière synchronisation : ${esc(when)}</span>`}</p>
+    ${syShow?`<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:12px"><div id="syqr" style="line-height:0"></div><div><div style="font-size:22px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums;user-select:all">${syFmt(sy.code)}</div>
+      <p class="mut" style="margin:6px 0 0;font-size:14px;max-width:30ch">Notez ce code ou gardez une capture du QR code : sans lui, impossible de retrouver vos données.</p></div></div>`:''}
+    <div class="row"><button class="b" data-a="syshow">${syShow?'Masquer le code':'Afficher le code'}</button><button class="b" data-a="synow">Synchroniser maintenant</button><button class="b" data-a="syoff">Arrêter sur cet appareil</button><button class="b dan" data-a="sydel">Effacer du serveur</button></div></div>`;
+}
+async function syJoin(c){
+  if(!c){toast('Code invalide');return}
+  if(hasData()&&!await ask("Les données de cet appareil vont être remplacées par celles liées à ce code. Continuer ?",'Continuer'))return;
+  sy={code:c,partT:{},last:0};syKeyCache=null;syShow=false;sySave();toast('Connexion…');
+  try{await syncNow({mustExist:true});toast('Appareil synchronisé');route()}
+  catch(e){sy={code:null,partT:{},last:0};sySave();syErr='';toast(e&&e.absent?'Code inconnu : vérifiez-le':'Connexion impossible, réessayez plus tard');renderBackup()}
+}
+$('#v-sauvegarde').addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t||!SYNC)return;const a=t.dataset.a;
+  if(a==='sycreate'){sy={code:syNew(),partT:{},last:0};const now=Date.now();PARTS.forEach(p=>sy.partT[p]=now);syKeyCache=null;syShow=true;sySave();renderBackup();await syncNow();return}
+  if(a==='syjoin')return syJoin(syFromText($('#sycode').value));
+  if(a==='syshow'){syShow=!syShow;return renderBackup()}
+  if(a==='synow'){await syncNow();toast(syErr?'Échec de la synchronisation':'Synchronisé');return}
+  if(a==='syoff'){if(!await ask("Arrêter la synchronisation sur cet appareil ? Les données restent sur l'appareil et sur le serveur.",'Arrêter'))return;sy={code:null,partT:{},last:0};syShow=false;sySave();return renderBackup()}
+  if(a==='sydel'){if(!await ask("Effacer vos données du serveur ? Les autres appareils ne seront plus synchronisés. Les données restent sur cet appareil.",'Effacer',true))return;
+    try{const {id}=await syKeys(sy.code);const r=await fetch(SYNC+'?id='+id,{method:'DELETE'});if(!r.ok)throw 0;sy={code:null,partT:{},last:0};syShow=false;sySave();toast('Données effacées du serveur');renderBackup()}catch(_){toast('Effacement impossible pour le moment')}}});
+$('#v-sauvegarde').addEventListener('keydown',e=>{if(e.target.id==='sycode'&&e.key==='Enter'){e.preventDefault();syJoin(syFromText(e.target.value))}});
+if(SYNC){let syFocusT=0;const syWake=()=>{if(Date.now()-syFocusT>15000){syFocusT=Date.now();syncNow()}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syWake()});window.addEventListener('focus',syWake);window.addEventListener('online',()=>syncNow());
+  setInterval(()=>{if(document.visibilityState==='visible')syncNow()},300000)}
+
 /* ---------- navigation ---------- */
 const TABS=['accueil','points','todo','tirage','horloge','qr','alea','plan','modifier','edt','classes','salles','sauvegarde'];
 const R={accueil:()=>{},points:renderPoints,todo:renderTodo,tirage:renderTirage,horloge:renderClock,qr:renderQr,alea:renderAlea,plan:renderShow,modifier:renderPlan,edt:renderEdt,classes:renderClasses,salles:renderRooms,sauvegarde:renderBackup};
-function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
+function route(){
+  if(SYNC&&location.hash.startsWith('#sync=')){const c=syFromText(location.hash);history.replaceState(null,'',location.pathname+'#sauvegarde');if(c)setTimeout(()=>syJoin(c),50)}
+  const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
   if(t!=='horloge')clearInterval(clkT);if(t!=='qr'){stopCam();qrRes=null}
   document.body.dataset.mode=t==='accueil'?'menu':['points','todo','tirage','horloge','qr','alea'].includes(t)?t:['edt','classes','sauvegarde'].includes(t)?'config':'plans';window.scrollTo(0,0);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
@@ -972,7 +1049,7 @@ setInterval(()=>{if($('#ov').classList.contains('on'))return;
 
 loadLocal();normalize();setCtxFromNow();route();setSt('Enregistré sur cet appareil');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});if(SYNC&&sy.code)syncNow();
 }
 </script>
 </body>

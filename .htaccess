@@ -1,0 +1,3 @@
+# Ne pas exposer le dossier Git ni les notes du dépôt sur le site
+RedirectMatch 404 /\.git
+RedirectMatch 404 /(README|LISEZMOI)\.md$
