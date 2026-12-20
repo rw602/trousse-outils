@@ -40,17 +40,17 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 <body>
 
 <style>
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px max(4vw,14px);background:var(--board);color:#fff}
-.brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:40px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;max-width:1320px;margin:0 auto;padding:22px max(4vw,14px) 0;color:var(--ink)}
+.brand{font-weight:700;font-size:16px;display:inline-flex;align-items:center;color:var(--board);text-decoration:none;min-height:40px}
 body[data-mode=menu] .top,body[data-mode=points] .top,body[data-mode=todo] .top,body[data-mode=tirage] .top,body[data-mode=horloge] .top,body[data-mode=qr] .top,body[data-mode=alea] .top{display:none}
 body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[data-g=p]{display:none}
-.brand i{width:26px;height:18px;border-radius:3px;background:#143a6b;box-shadow:inset 0 -3px var(--chalk)}
-.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-.top nav a{flex:none;color:#fff;opacity:.82;text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
-.top nav a[aria-current]{opacity:1;background:rgba(255,255,255,.13);box-shadow:inset 0 -3px var(--chalk)}
-#st{margin-left:auto;font-size:13px;opacity:.85}
+.brand i{display:none}
+.top nav{width:100%;display:flex;flex-wrap:wrap;gap:6px}
+.top nav a{flex:none;color:var(--ink);background:var(--pan);text-decoration:none;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:10px;white-space:nowrap;font-weight:600}
+.top nav a[aria-current]{background:var(--board);color:#fff}
+#st{margin-left:auto;font-size:13px;color:var(--mut)}
 .view{display:none;padding:22px max(4vw,14px) 56px;max-width:1320px;margin:0 auto}.view.on{display:block}
-@media(max-width:720px){.top{padding:6px 8px}#st{display:none}.brand{font-size:15px;min-height:32px}.brand i{display:none}.top nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.top nav a{white-space:normal;justify-content:center;text-align:center;font-size:13.5px;line-height:1.15;padding:4px;min-height:42px}.view{padding:14px 10px 40px}}
+@media(max-width:720px){.top{padding:14px 10px 0}#st{display:none}.top nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.top nav a{white-space:normal;justify-content:center;text-align:center;font-size:13.5px;line-height:1.15;padding:4px;min-height:44px}.view{padding:14px 10px 40px}}
 </style>
 <header class="top">
   <a class="brand" href="#accueil"><i></i>‹ Menu principal</a>
