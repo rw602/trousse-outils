@@ -102,6 +102,16 @@ body[data-mode=plans] .top nav a[data-g=c],body[data-mode=config] .top nav a[dat
 .room.show .seat{cursor:default;min-height:68px}.room.show .seat .p{font-size:16px}.room.show .seat .n{font-size:13px}
 @media(max-width:600px){.room.show .seat{min-height:54px}.room.show .seat .p{font-size:12.5px}.room.show .seat .n{font-size:10px}}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.tabs .li{flex:none}
+body.pres .top{display:none}
+#v-plan.pres{position:fixed;inset:0;z-index:15;max-width:none;margin:0;padding:3vh 3vw;background:#fff;color:#000;display:flex;flex-direction:column;justify-content:center;overflow:auto;color-scheme:light}
+#v-plan.pres:fullscreen{background:#fff}
+.room.pres{background:#fff;padding:0;overflow:visible}
+.room.pres .grid{gap:1vh 0.8vw}
+.room.pres .seat{background:#e6e6e6;border-color:#777;box-shadow:0 3px 0 #999;color:#000;min-height:9vh}
+.room.pres .seat.empty{background:#fff;border-color:#aaa;box-shadow:none}
+.room.pres .seat .p{font-size:clamp(14px,2.3vw,30px)}.room.pres .seat .n{font-size:clamp(11px,1.5vw,20px);opacity:.8}
+.room.pres .board{background:#333;color:#fff;box-shadow:none;height:5vh;font-size:clamp(13px,1.6vw,22px)}
+.presx{position:fixed;top:10px;right:12px;z-index:16;background:#fff;border:1px solid #bbb;color:#333;opacity:.7}.presx:hover{opacity:1}
 .wkrow{margin:0 0 16px}
 </style>
 <style>
@@ -421,28 +431,32 @@ function act(t){
 function roomGrid(c,r,p,o){
   const sm={};c.students.forEach(s=>sm[s.id]=s);
   const flip=!!S.prefs.flip,seatSet=new Set(r.seats),bad=o.bad||new Set(),isSel=o.isSel||(()=>false);
-  const R=[...Array(r.rows).keys()],C=[...Array(r.cols).keys()];if(flip){R.reverse();C.reverse()}
+  const R=[...Array(r.rows).keys()],C=[...Array(r.cols).keys()];if(flip){R.reverse();C.reverse()}if(o.mirror)C.reverse();
   let cells='';
   for(const y of R)for(const x of C){const k=y+'-'+x;if(!seatSet.has(k)){cells+='<div class="cell"></div>';continue}
     const s=sm[p[k]],lab=s?`<span class="p">${esc(s.prenom||s.nom)}</span><span class="n">${esc(s.prenom?s.nom:'')}</span>`:(o.edit?'<span class="n">libre</span>':'');
     cells+=o.edit?`<button class="seat${s?'':' empty'}${isSel('seat',k)?' sel':''}${bad.has(k)?' warn':''}" data-seat="${k}" draggable="${s?'true':'false'}" aria-label="${s?esc(s.prenom+' '+s.nom):'Place libre'}">${lab}</button>`:`<div class="seat${s?'':' empty'}">${lab}</div>`}
   const front=`<div class="front${flip?' down':''}"><div class="board">Tableau</div></div>`;
-  return`<div class="room${o.edit?'':' show'}">${flip?'':front}<div class="grid" style="grid-template-columns:${C.map(x=>R.some(y=>seatSet.has(y+'-'+x))?'var(--sc)':'var(--ac)').join(' ')}">${cells}</div>${flip?front:''}</div>`;
+  return`<div class="room${o.edit?'':' show'}${o.mirror?' pres':''}">${flip?'':front}<div class="grid" style="grid-template-columns:${C.map(x=>R.some(y=>seatSet.has(y+'-'+x))?'var(--sc)':'var(--ac)').join(' ')}">${cells}</div>${flip?front:''}</div>`;
 }
 const noEdt=`<p class="mut">Aucun emploi du temps.</p><a class="b pri" href="#edt">Import EDT</a>`;
-let shw=null; // null = cours actuel ; sinon {id, wk}
+let shw=null,pres=false; // shw : null = cours actuel ; sinon {id, wk}
+function setPres(on){pres=on;document.body.classList.toggle('pres',on);$('#v-plan').classList.toggle('pres',on)}
 function renderShow(){
-  const v=$('#v-plan');if(!S.slots.length){v.innerHTML=noEdt;return}
+  const v=$('#v-plan');if(!S.slots.length){setPres(false);v.innerHTML=noEdt;return}
   let s,wk,status='';
   if(shw){wk=shw.wk;s=active(wk).find(x=>x.id===shw.id);if(!s)shw=null}
   if(!shw){const f=findCurrent();if(!f){v.innerHTML='<p class="mut">Aucun cours cette semaine.</p>';return}s=f.slot;wk=f.wk||weekType();status=f.status}
   const c=cById(s.cls),r=rById(s.room)||edtRooms()[0]||S.rooms[0],today=(new Date().getDay()+6)%7+1;
-  const nav=`<div class="row" style="flex-wrap:nowrap;margin-left:auto"><button class="b" data-a="sprev" aria-label="Cours précédent">‹</button>${shw?'<button class="b pri" data-a="snow">Maintenant</button>':''}<button class="b" data-a="snext" aria-label="Cours suivant">›</button></div>`;
+  const nav=`<div class="row" style="flex-wrap:nowrap;margin-left:auto"><button class="b" data-a="sprev" aria-label="Cours précédent">‹</button>${shw?'<button class="b pri" data-a="snow">Maintenant</button>':''}<button class="b" data-a="snext" aria-label="Cours suivant">›</button><button class="b" data-a="spres">Mode présentation</button></div>`;
   if(!c||!r){v.innerHTML=`<div class="showh">${nav}</div><p class="mut">Cours sans classe ou sans salle.</p>`;return}
+  if(pres){v.innerHTML=`<button class="b presx" data-a="sexit">Quitter</button>${roomGrid(c,r,cleanPlan(c,r),{edit:false,mirror:true})}`;v.dataset.cur=s.id;v.dataset.wk=wk;return}
   v.innerHTML=`<div class="showh"><span class="tm">${!shw&&s.d===today?'':DAYS[s.d]+' '}${s.s}–${s.e}</span><span class="cl">${esc(c.name)} · ${esc(r.name)}</span>${shw&&hasAlt()?`<span class="tag" style="margin:0">${wl(wk)}</span>`:''}${status&&status!=='En cours'?`<span class="badge">${esc(status)}</span>`:''}${nav}</div>${roomGrid(c,r,cleanPlan(c,r),{edit:false})}`;
   v.dataset.cur=s.id;v.dataset.wk=wk;
 }
 $('#v-plan').addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=$('#v-plan');
+  if(a==='spres'){setPres(true);renderShow();try{const q=v.requestFullscreen&&v.requestFullscreen();if(q&&q.catch)q.catch(()=>{})}catch(_){}return}
+  if(a==='sexit'){setPres(false);try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}return renderShow()}
   if(a==='snow'){shw=null;return renderShow()}
   if(a==='sprev'||a==='snext'){let wk=v.dataset.wk||weekType(),L=active(wk);if(!L.length)return;let i=L.findIndex(x=>x.id===v.dataset.cur);
     i+=a==='snext'?1:-1;if(i>=L.length||i<0){wk=hasAlt()?other(wk):wk;L=active(wk);if(!L.length)return;i=a==='snext'?0:L.length-1}
@@ -1042,7 +1056,9 @@ function route(){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('.top nav a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(t==='modifier'&&auto)setCtxFromNow();R[t]();}
-window.addEventListener('hashchange',()=>{sel=null;shw=null;route()});
+window.addEventListener('hashchange',()=>{sel=null;shw=null;if(pres){setPres(false);try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}}route()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&pres){setPres(false);renderShow()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pres&&!document.fullscreenElement){setPres(false);renderShow()}});
 setInterval(()=>{if($('#ov').classList.contains('on'))return;
   if($('#v-plan').classList.contains('on')){if(!shw)renderShow();return}
   if(!auto||sel||!$('#v-modifier').classList.contains('on'))return;const b=ctx.slotId+ctx.status;setCtxFromNow();if(ctx.slotId+ctx.status!==b)renderPlan()},30000);
