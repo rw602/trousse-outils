@@ -242,8 +242,13 @@ body[data-mode=agenda] .view{max-width:1180px;padding:18px max(3vw,14px) 40px}
 .ag-m .ho{opacity:.38}.ag-m .fe b{font-style:italic;color:var(--sig)}.ag-m .auj b{color:var(--sig);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .ag-m .va{background:light-dark(#eef4ec,#1d2a22)}
 .ag-m em{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ag-m em.ivp{color:var(--sig);font-weight:600}.ag-m small{color:var(--pale);font-style:italic;font-size:15px}
-.ag-reg{display:flex;justify-content:center;margin-top:22px;color:#e4dcc4;font-size:17px}.ag-reg label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
-.ag-reg input{accent-color:#b8954c;width:18px;height:18px;min-height:0}
+.ag-be{all:unset;box-sizing:border-box;cursor:pointer;align-self:center;min-height:40px;line-height:38px;padding:0 18px;margin:2px 0 14px;border:1px solid var(--imp);color:var(--imp);font-size:17px;font-style:italic;text-align:center}
+.ag-be:hover,.ag-be[aria-expanded=true]{background:light-dark(rgba(31,91,65,.07),rgba(147,201,170,.1))}
+.ag-edt{border-top:3px double var(--imp);border-bottom:3px double var(--imp);padding:8px 0 6px;margin-bottom:16px}
+.ag-edt .ag-h{font-size:18px;padding:4px 0 6px}.ag-edt .ag-h i{text-transform:none;letter-spacing:0;color:var(--pale)}
+.ag-edt ul{list-style:none;margin:0;padding:0}.ag-edt li{display:grid;grid-template-columns:132px 1fr auto;gap:12px;align-items:baseline;padding:5px 0;line-height:1.25;border-top:1px solid var(--reg)}
+.ag-edt .h{color:var(--imp);font-variant-numeric:lining-nums;white-space:nowrap}.ag-edt .c{font-weight:600;font-variant-numeric:lining-nums;overflow-wrap:anywhere}.ag-edt .c small{display:block;font-weight:400;font-style:italic;font-size:16px;color:var(--pale)}.ag-edt .r{font-style:italic;color:var(--pale);font-variant-numeric:lining-nums}
+.ag-edt .now .h,.ag-edt .now .c{color:var(--sig)}
 .agf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.agf .l{grid-column:1/-1}
 @media(max-width:860px){
   .ag-liv{grid-template-columns:1fr}.ag-liv::before{display:none}
@@ -1132,9 +1137,9 @@ function agOn(e,k){if(k<e.d||(e.x||[]).includes(k))return false;if(!e.r)return k
   const a=pd(e.d),b=pd(k),n=dd(b,a),last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate(),day=Math.min(a.getDate(),last)===b.getDate();
   return e.r==='s'?n%7===0:e.r==='q'?n%14===0:e.r==='m'?day:e.r==='a'?day&&a.getMonth()===b.getMonth():false}
 const agOf=k=>S.agenda.ev.filter(e=>agOn(e,k)).sort((a,b)=>{const g=e=>e.f&&!e.r?'0':e.h?'1'+e.h:'2';return g(a)<g(b)?-1:g(a)>g(b)?1:(a.t0||0)-(b.t0||0)});
-function agCours(k){if(S.agenda.nocours)return'';const d=pd(k),z=S.prefs.zone;if(ferie(d)||(z&&vacOf(zVac(z),d)))return'';
-  const w=d.getDay()||7,L=S.slots.filter(x=>x.d===w&&(x.sem==='toutes'||x.sem===weekType(d)));if(!L.length)return'';
-  const p=L.map(x=>[pad(mins(x.s)/60|0)+':'+pad(mins(x.s)%60),pad(mins(x.e)/60|0)+':'+pad(mins(x.e)%60)]);return'Cours de '+agH(p.map(x=>x[0]).sort()[0])+' à '+agH(p.map(x=>x[1]).sort().pop())}
+function agEdt(k){const d=pd(k),f=agFerie(d),w=agVac(k),ab=S.slots.some(x=>x.sem!=='toutes'),wk=weekType(d),off=ferie(d)?f:w;
+  const L=off?[]:S.slots.filter(x=>x.d===(d.getDay()||7)&&(x.sem==='toutes'||x.sem===wk)).sort((a,b)=>mins(a.s)-mins(b.s)),hm=t=>agH(pad(mins(t)/60|0)+':'+pad(mins(t)%60)),n=new Date(),nm=k===agK(n)?n.getHours()*60+n.getMinutes():-1;
+  return`<div class="ag-edt"><h2 class="ag-h">Emploi du temps${ab&&!off?` <i>semaine ${wk}</i>`:''}</h2>${L.length?`<ul>${L.map(x=>{const c=cById(x.cls),r=rById(x.room),l=String(x.lab||'').trim();return`<li class="${nm>=mins(x.s)&&nm<mins(x.e)?'now':''}"><span class="h">${hm(x.s)} – ${hm(x.e)}</span><span class="c">${esc(c?c.name:'Classe ?')}${l&&!/^math[ée]matiques?$/i.test(l)?`<small>${esc(l)}</small>`:''}</span><span class="r">${r?esc(r.name):''}</span></li>`}).join('')}</ul>`:`<p class="ag-f">${off?off+' : pas de cours':'Pas de cours ce jour'}</p>`}</div>`}
 function agVac(k){const z=S.prefs.zone,v=z&&vacOf(zVac(z),pd(k));return v?VN[v.k][0]:''}
 function agParse(t){t=t.trim();const m=t.match(/^(\d{1,2})\s*[h:]\s*(\d{2})?(?:\s*(?:-|–|à)\s*(\d{1,2})\s*[h:]\s*(\d{2})?)?\s+(?!de\s|d')(\S.*)$/i),ok=(h,mn)=>+h<24&&+(mn||0)<60;
   if(!m||!ok(m[1],m[2])||(m[3]&&!ok(m[3],m[4])))return{t};const o={h:pad(+m[1])+':'+(m[2]||'00'),t:m[5]};if(m[3])o.e=pad(+m[3])+':'+(m[4]||'00');return o}
@@ -1150,14 +1155,14 @@ function renderAgenda(){
   const v=$('#v-agenda'),a=document.activeElement;if(a&&a.classList.contains('in')&&v.contains(a))return;
   const td=agK(new Date());if(!ag.d)ag.d=td;const k=ag.d,d=pd(k);let title='',b='',nowIn=false;
   if(ag.v==='jour'){title=agCap(fdl(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}));nowIn=k===td;
-    const w=agVac(k),f=agFerie(d),c=agCours(k),nx=agNext(k),wk=S.slots.some(x=>x.sem!=='toutes')&&!w?' '+weekType(d):'';
+    const w=agVac(k),f=agFerie(d),nx=agNext(k),wk=S.slots.some(x=>x.sem!=='toutes')&&!w?' '+weekType(d):'';
     b=`<div class="ag-liv">${nowIn?'<i class="ag-sig"></i>':''}<div class="ag-p"><div class="ag-tc"><span>${agCap(fdl(d,{month:'long',year:'numeric'}))}</span><span class="${nowIn?'rs':''}">Semaine ${isoWeek(d)}${wk}</span></div>
-      <div class="ag-j${nowIn?' auj':''}"><b>${d.getDate()}</b><span>${fdl(d,{weekday:'long'})}</span></div>${[f,w,c].filter(Boolean).length?`<p class="ag-f">${[f,w,c].filter(Boolean).join(' · ')}</p>`:''}
-      ${agLines(k,10,2)}${agPied(k)}</div>
+      <div class="ag-j${nowIn?' auj':''}"><b>${d.getDate()}</b><span>${fdl(d,{weekday:'long'})}</span></div>${[f,w].filter(Boolean).length?`<p class="ag-f">${[f,w].filter(Boolean).join(' · ')}</p>`:''}
+      ${S.slots.length?`<button class="ag-be" data-ac="edt" aria-expanded="${!!ag.edt}">${ag.edt?"Masquer l'emploi du temps":"Afficher l'emploi du temps"}</button>${ag.edt?agEdt(k):''}`:''}${agLines(k,ag.edt?6:10,2)}${agPied(k)}</div>
       <div class="ag-p">${agTodo(5)}<h2 class="ag-h" style="margin-top:26px">À venir</h2>${nx.length?`<ul class="ag-av">${nx.map(([q,e])=>`<li><button data-aj="${q}"><span>${fdl(pd(q),{weekday:'short',day:'numeric',month:'short'})}</span><span>${e.h?agH(e.h)+' ':''}${esc(e.t)}</span></button></li>`).join('')}</ul>`:'<p class="ag-f" style="color:var(--pale)">Rien de noté dans les deux mois.</p>'}</div></div>`}
   else if(ag.v==='semaine'){const m=agMon(k),K=[0,1,2,3,4,5,6].map(i=>agAdd(m,i)),A=pd(K[0]),B=pd(K[6]);nowIn=K.includes(td);
     title=A.getMonth()===B.getMonth()?`${A.getDate()} – ${fdl(B,{day:'numeric',month:'long',year:'numeric'})}`:`${fdl(A,{day:'numeric',month:'long'})} – ${fdl(B,{day:'numeric',month:'long',year:'numeric'})}`;
-    const day=q=>{const x=pd(q),i=[agFerie(x),agCours(q)].filter(Boolean).join(' · ');return`<div class="ag-d${q===td?' auj':''}" data-d="${q}"><button data-aj="${q}" aria-label="Ouvrir le ${fdl(x)}"><b>${x.getDate()}</b><span>${fdl(x,{weekday:'long'})}</span></button><div class="ag-l" style="--n:4;--w:1" data-l="${q}">${i?`<span class="c">${i}</span>`:''}${agOf(q).map(e=>agEv(e,q)).join('')}<button class="w" data-aw="${q}" aria-label="Écrire le ${fdl(x)}"></button></div></div>`};
+    const day=q=>{const x=pd(q),i=agFerie(x);return`<div class="ag-d${q===td?' auj':''}" data-d="${q}"><button data-aj="${q}" aria-label="Ouvrir le ${fdl(x)}"><b>${x.getDate()}</b><span>${fdl(x,{weekday:'long'})}</span></button><div class="ag-l" style="--n:4;--w:1" data-l="${q}">${i?`<span class="c">${i}</span>`:''}${agOf(q).map(e=>agEv(e,q)).join('')}<button class="w" data-aw="${q}" aria-label="Écrire le ${fdl(x)}"></button></div></div>`};
     const w=agVac(K[2]),wk=S.slots.some(x=>x.sem!=='toutes')&&!w?' '+weekType(A):'';
     b=`<div class="ag-liv">${nowIn?'<i class="ag-sig"></i>':''}<div class="ag-p"><div class="ag-tc"><span>Semaine ${isoWeek(A)}${wk}</span><span>${w}</span></div><div class="ag-sem">${K.slice(0,4).map(day).join('')}</div></div>
       <div class="ag-p"><div class="ag-tc"><span>${agCap(fdl(B,{month:'long'}))}</span><span style="padding-right:${nowIn?28:0}px">${B.getFullYear()}</span></div><div class="ag-sem">${day(K[4])}<div class="ag-we">${day(K[5])}${day(K[6])}</div><div class="ag-tdb">${agTodo(3)}</div></div></div></div>`}
@@ -1166,8 +1171,7 @@ function renderAgenda(){
     for(let i=0;i<n;i++){const q=agAdd(f,i),x=pd(q),E=agOf(q),fe=agFerie(x);g+=`<button data-aj="${q}" class="${x.getMonth()!==mo?'ho':''}${fe?' fe':''}${q===td?' auj':''}${agVac(q)?' va':''}${E.length?' pt':''}" aria-label="${fdl(x)}${fe?', '+fe:''}${E.length?', '+E.length+' note'+(E.length>1?'s':''):''}"><b>${x.getDate()}</b>${fe?`<small>${fe}</small>`:''}${E.slice(0,fe?2:3).map(e=>`<em class="${e.i?'ivp':''}">${e.h?agH(e.h)+' ':''}${esc(e.t)}</em>`).join('')}${E.length>(fe?2:3)?`<small>+ ${E.length-(fe?2:3)}</small>`:''}</button>`}
     nowIn=k.slice(0,7)===td.slice(0,7);b=`<div class="ag-liv un"><div class="ag-p"><div class="ag-m">${g}</div></div></div>`}
   v.innerHTML=`<div class="ag" style="--dx:${ag.dir*18}px"><div class="ag-dos"><a href="#accueil">‹ Menu</a><span class="t">AGENDA ${d.getFullYear()}</span><span class="vs">${[['jour','Jour'],['semaine','Semaine'],['mois','Mois']].map(([x,l])=>`<button data-av="${x}" aria-pressed="${ag.v===x}">${l}</button>`).join('')}</span></div>
-    <div class="ag-nav"><button data-an="-1" aria-label="Précédent">‹</button><h1>${title}</h1>${nowIn?'':'<button class="auj" data-an="0">Aujourd\'hui</button>'}<button data-an="1" aria-label="Suivant">›</button></div>${b}
-    ${S.slots.length?`<div class="ag-reg"><label><input type="checkbox" data-ac="cours"${S.agenda.nocours?'':' checked'}> Indiquer les heures de cours</label></div>`:''}</div>`;ag.dir=0}
+    <div class="ag-nav"><button data-an="-1" aria-label="Précédent">‹</button><h1>${title}</h1>${nowIn?'':'<button class="auj" data-an="0">Aujourd\'hui</button>'}<button data-an="1" aria-label="Suivant">›</button></div>${b}</div>`;ag.dir=0}
 function agGo(n){if(n===0){ag.dir=0;ag.d=agK(new Date())}else{ag.dir=n;if(ag.v==='mois'){const d=pd(ag.d);ag.d=agK(new Date(d.getFullYear(),d.getMonth()+n,1))}else ag.d=agAdd(ag.d,n*(ag.v==='semaine'?7:1))}renderAgenda()}
 function agAddTxt(where,txt){txt=txt.trim();if(!txt)return false;if(where==='todo')S.agenda.todo.push({id:rid(),t:txt,done:false});else S.agenda.ev.push(Object.assign({id:rid(),d:where,t0:Date.now()},agParse(txt)));save('agenda');return true}
 function agWrite(where){const old=$(`#v-agenda [data-aw="${where}"]`);if(!old)return;const i=document.createElement('input');i.className='in';i.maxLength=300;i.enterKeyHint='done';i.autocomplete='off';i.dataset.w=where;i.setAttribute('aria-label',where==='todo'?'À faire':'Note, avec heure facultative : 14h30 Dentiste');if(where!=='todo')i.placeholder='14h30 Dentiste';old.before(i);i.focus();
@@ -1192,8 +1196,9 @@ $('#v-agenda').addEventListener('click',e=>{const t=e.target.closest('button');i
   if(q.aw)return agWrite(q.aw);if(q.ae)return agEdit(q.ae,q.k);if(q.ax)return agEditTodo(q.ax);if(q.an!==undefined)return agGo(+q.an);
   if(q.aj){ag.v='jour';ag.d=q.aj;renderAgenda();return window.scrollTo(0,0)}
   if(q.av){ag.v=q.av;try{localStorage.setItem('agenda-vue',ag.v)}catch(_){}renderAgenda();const n=ag.v==='semaine'&&innerWidth<=860&&$('#v-agenda .ag-d.auj');return n?n.scrollIntoView({block:'center'}):window.scrollTo(0,0)}
+  if(q.ac==='edt'){ag.edt=!ag.edt;return renderAgenda()}
   if(q.ac==='clear'){S.agenda.todo=S.agenda.todo.filter(x=>!x.done);save('agenda');renderAgenda()}});
-$('#v-agenda').addEventListener('change',e=>{const t=e.target;if(t.dataset.at){const x=S.agenda.todo.find(y=>y.id===t.dataset.at);if(x){x.done=t.checked;save('agenda');renderAgenda()}}else if(t.dataset.ac==='cours'){S.agenda.nocours=!t.checked;save('agenda');renderAgenda()}});
+$('#v-agenda').addEventListener('change',e=>{const t=e.target;if(t.dataset.at){const x=S.agenda.todo.find(y=>y.id===t.dataset.at);if(x){x.done=t.checked;save('agenda');renderAgenda()}}});
 document.addEventListener('keydown',e=>{if(document.body.dataset.mode!=='agenda'||$('#ov').classList.contains('on')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')agGo(-1);if(e.key==='ArrowRight')agGo(1)});
 {let x0=null,y0=0;$('#v-agenda').addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
 $('#v-agenda').addEventListener('touchend',e=>{if(x0===null)return;const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dy)<45&&!$('#v-agenda .in'))agGo(dx<0?1:-1)},{passive:true})}
