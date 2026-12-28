@@ -520,13 +520,15 @@ body.cu .ag h2{font-size:21px!important}body.cu .ag-edt h2{font-size:18px!import
 body.cu .ttl{font-weight:400;color:light-dark(#1f5b41,#93c9aa);font-size:clamp(24px,4vw,32px)}
 body.cu .b{font-weight:600}body.cu .mo h3{font-weight:400;font-style:italic;color:light-dark(#1f5b41,#93c9aa);font-size:17px}
 body.cu :is(#ctime,#tdisp,#ares,#crsum){font-weight:400;letter-spacing:0;font-variant-numeric:lining-nums tabular-nums;color:light-dark(#1f5b41,#93c9aa)}
+/* horloge et timer : projetés au tableau, donc caractères bâton */
+body.cu :is(#ctime,#tdisp){font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size-adjust:none;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 body.cu #tdisp.warn{color:#c77a12}body.cu #tdisp.done,body.cu #crsum.over{color:var(--bad)}
 body.cu .tname{color:light-dark(#1f5b41,#93c9aa)}body.cu .tname small{margin-top:.5em}body.cu .link{color:light-dark(#1f5b41,#93c9aa)}
 body.cu .dlg{border:1px solid #d8d2be}
 /* menu : le plat de la reliure */
 body.cu .tile{background:transparent;color:#f6f2e6;border:1px solid var(--or);outline:1px solid var(--or);outline-offset:-5px;border-radius:3px;font-weight:400;letter-spacing:.02em}
 body.cu .tile svg,body.cu .tile.cfg svg{color:var(--or)}body.cu .tile small{color:#cdd3c4}
-body.cu .tile{border-color:rgba(241,236,221,.6);outline-color:rgba(241,236,221,.35)}
+body.cu .tile{border-color:rgba(241,236,221,.55);outline:0}
 body.cu .tile:active{background:rgba(241,236,221,.18)}
 body.cu .tile:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
 /* la grille d'une salle garde l'aspect des plans */
