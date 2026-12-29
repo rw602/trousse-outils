@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
-<script>window.JSQR_SRC="jsQR.js";window.QRGEN_SRC="qrcode.js";window.SYNC_URL="https://trousse-outils.alwaysdata.net/sync.php"</script>
+<script>window.JSQR_SRC="jsQR.js";window.QRGEN_SRC="qrcode.js";window.SYNC_URL=location.hostname.endsWith("github.io")?"https://trousse-outils.alwaysdata.net/sync.php":new URL("sync.php",location.href.split("#")[0]).href</script>
 <title>Trousse à outils</title>
 <style>
 /* VOICE: outil de salle des profs, calme, net, rapide à lire debout devant la classe
