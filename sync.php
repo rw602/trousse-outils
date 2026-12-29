@@ -3,7 +3,7 @@
 // Le serveur ne reçoit que des blocs chiffrés sur l'appareil avec le code de synchronisation :
 // il ne peut pas les lire. Chaque bloc est rangé sous un identifiant dérivé du code (64 caractères hexadécimaux).
 
-$ALLOWED_ORIGINS = ['https://trousse-outils.alwaysdata.net', 'https://rw602.github.io'];
+$ALLOWED_ORIGINS = ['https://rw602.github.io'];
 $MAX_BYTES = 2000000;   // taille maximale d'un bloc
 $MAX_FILES = 3000;      // nombre maximal de codes enregistrés
 
