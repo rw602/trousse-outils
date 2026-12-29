@@ -563,6 +563,7 @@ body.md .crl.on small,body.md .on small,body.md .on .mut{color:inherit;opacity:.
 .tile .oe::before{content:"";width:26px;height:26px;border-radius:9px;background:light-dark(#e3e9e5,#2f3d36);grid-area:1/1}
 .tile .oe::after{content:"−";grid-area:1/1;font-size:20px;line-height:1;font-weight:700;color:var(--ink)}.tile.off .oe::after{content:"+"}
 .menu.ed .tile.drag,.menu.ed .tile.drag:hover,.menu.ed .tile.drag:active{z-index:5;cursor:grabbing;transition:none;transform:translate(var(--dx,0),var(--dy,0)) scale(1.06);box-shadow:0 14px 34px rgba(10,30,20,.28)}
+.tmpb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;white-space:nowrap;z-index:6}.tmpb .b{min-height:38px}
 /* scan */
 .scl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
 .scp{position:relative;font:inherit;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--tint);aspect-ratio:3/4;cursor:pointer;box-shadow:0 1px 3px rgba(16,40,28,.16)}
@@ -614,8 +615,11 @@ function normalize(){
   if(!S.prefs.v2){S.prefs.flip=true;S.prefs.v2=true}
   S.rooms.forEach(r=>{if(!r.link)delete r.link});
 }
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem('pdc-v1')||'null');if(j)S=Object.assign(S,j)}catch(e){}}
-function saveLocal(){try{localStorage.setItem('pdc-v1',JSON.stringify(S))}catch(e){}}
+/* session temporaire (ordinateur partagé) : données gardées dans l'onglet seulement, effacées à sa fermeture ou après 2 h sans activité */
+const TMPMAX=72e5;let TMP=false;try{TMP=sessionStorage.getItem('trousse-temp')==='1';if(TMP&&Date.now()-(+sessionStorage.getItem('trousse-vu')||0)>TMPMAX){sessionStorage.clear();TMP=false}}catch(e){}
+const STO=()=>TMP?sessionStorage:localStorage;
+function loadLocal(){try{const j=JSON.parse(STO().getItem('pdc-v1')||'null');if(j)S=Object.assign(S,j)}catch(e){}}
+function saveLocal(){try{STO().setItem('pdc-v1',JSON.stringify(S))}catch(e){}}
 let db=null,uid=null,cloud=false;const timers={},chains={},lastSent={};
 const setSt=t=>{$('#st').textContent=t;$('#st2').textContent=t};
 const ref=p=>db.collection('data/users/'+uid).doc(DOC[p]);
@@ -1194,9 +1198,10 @@ rv.addEventListener('change',e=>{const t=e.target,r=rById(selR);if(!r)return;
 async function dlBackup(){const r0=await saveFile('trousse-sauvegarde-'+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.json',JSON.stringify(S),'application/json');
   if(r0==='ok'){S.prefs.lastBackup=Date.now();save('prefs');toast('Sauvegarde enregistrée');return true}if(r0==='fail')toast('Enregistrement impossible ici');return false}
 function renderBackup(){
-  $('#v-sauvegarde').innerHTML=`<h1 class="sr">Synchronisation et sauvegarde</h1>${SYNC?syncCard():''}<h2 style="font-size:20px;margin:0 0 8px">Sauvegarde dans un fichier</h2>
+  $('#v-sauvegarde').innerHTML=`<h1 class="sr">Synchronisation et sauvegarde</h1>${SYNC?syncCard():''}${TMP?'':`<h2 style="font-size:20px;margin:0 0 8px">Sauvegarde dans un fichier</h2>
   <p class="mut" style="margin:0 0 14px">${cloud?'Données enregistrées dans le compte Claude.':SYNC&&sy.code?'Une copie des données reste aussi sur cet appareil.':'Données enregistrées sur cet appareil uniquement.'}${S.prefs.lastBackup?' Dernière sauvegarde : '+new Date(S.prefs.lastBackup).toLocaleDateString('fr-FR')+'.':''}</p>
-  <div class="row"><button class="b${SYNC?'':' pri'}" data-a="dl">Télécharger une sauvegarde</button><label class="b file">Restaurer<input type="file" id="rest" accept=".json,application/json"></label><button class="b dan" data-a="all">Tout effacer</button></div>`;
+  <div class="row"><button class="b${SYNC?'':' pri'}" data-a="dl">Télécharger une sauvegarde</button><label class="b file">Restaurer<input type="file" id="rest" accept=".json,application/json"></label><button class="b dan" data-a="all">Tout effacer</button></div>`}`;
+  if(SYNC&&!sy.code){if(lk)lkDraw();else if(!lkMob&&!lkBusy){lkT0=Date.now();lkNew()}}
   if(SYNC&&sy.code&&syShow)loadQrGen().then(()=>{const el=$('#syqr');if(el&&sy.code)el.innerHTML=syQrSvg(syLink(sy.code))}).catch(()=>{});
 }
 const bv=$('#v-sauvegarde');
@@ -1287,8 +1292,8 @@ document.addEventListener('keydown',e=>{if(document.body.dataset.mode!=='agenda'
 $('#v-agenda').addEventListener('touchend',e=>{if(x0===null)return;const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dy)<45&&!$('#v-agenda .in'))agGo(dx<0?1:-1)},{passive:true})}
 
 /* ---------- tirage au sort ---------- */
-let tirCls=null,tirLast=null,tirAbs={},tirDrawn={};try{tirDrawn=JSON.parse(localStorage.getItem('tirage-v1')||'{}')||{}}catch(e){}
-const tirSave=()=>{try{localStorage.setItem('tirage-v1',JSON.stringify(tirDrawn))}catch(e){}};
+let tirCls=null,tirLast=null,tirAbs={},tirDrawn={};try{tirDrawn=JSON.parse(STO().getItem('tirage-v1')||'{}')||{}}catch(e){}
+const tirSave=()=>{try{STO().setItem('tirage-v1',JSON.stringify(tirDrawn))}catch(e){}};
 function renderTirage(){
   const v=$('#v-tirage'),L=edtClasses(),back='<a class="back" href="#accueil">‹ Menu principal</a>';
   if(!L.length){v.innerHTML=`<div class="td">${back}<p class="mut">Aucune classe.</p><a class="b pri" href="#edt" style="align-self:flex-start">Configuration</a></div>`;return}
@@ -1344,7 +1349,7 @@ function scanLoop(vid){const cv=document.createElement('canvas'),g=cv.getContext
     const k=Math.min(1,640/vid.videoWidth),w=Math.round(vid.videoWidth*k),h=Math.round(vid.videoHeight*k);if(!w||!h)return;cv.width=w;cv.height=h;g.drawImage(vid,0,0,w,h);
     const r=jsQR(g.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r&&r.data){qrFound(r.data)}};
   qrRaf=requestAnimationFrame(step)}
-function qrFound(txt){stopCam();if(/^https:\/\/wagnez\.alwaysdata\.net\/cours\/#p=[0-9a-f]{24}$/.test(txt)){location.href=txt;return}qrRes=txt;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}renderQr()}
+function qrFound(txt){stopCam();if(SYNC&&txt.startsWith(location.origin+location.pathname+'#lier=')){location.hash=txt.slice(txt.indexOf('#'));return}if(/^https:\/\/wagnez\.alwaysdata\.net\/cours\/#p=[0-9a-f]{24}$/.test(txt)){location.href=txt;return}qrRes=txt;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}renderQr()}
 $('#v-qr').addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
   if(a==='qrcam'){if(qrBusy)return;qrBusy=true;try{await loadJsQR();qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});renderQr()}
     catch(err){stopCam();toast(window.jsQR?'Caméra indisponible ici : utiliser une photo du code':'Lecteur de QR code indisponible (hors connexion ?)')}finally{qrBusy=false}return}
@@ -1442,8 +1447,8 @@ $('#ago').addEventListener('click',()=>{if(aBusy)return;const el=$('#ares'),fin=
 /* ---------- synchronisation (version autonome) ---------- */
 const SYNC=window.SYNC_URL||null,SYALPH='23456789ABCDEFGHJKMNPQRSTVWXYZ';
 let sy={code:null,partT:{},last:0},syErr='',syShow=false,syRun=null,syAgain=false,syTimer=null,syKeyCache=null;
-try{Object.assign(sy,JSON.parse(localStorage.getItem('trousse-sync')||'{}'))}catch(e){}
-const sySave=()=>{try{localStorage.setItem('trousse-sync',JSON.stringify(sy))}catch(e){}};
+try{Object.assign(sy,JSON.parse(STO().getItem('trousse-sync')||'{}'))}catch(e){}
+const sySave=()=>{try{STO().setItem('trousse-sync',JSON.stringify(sy))}catch(e){}};
 const syFmt=c=>c.match(/.{1,4}/g).join('-');
 function syClean(x){const c=String(x||'').toUpperCase().replace(/[^0-9A-Z]/g,'');return c.length===20&&[...c].every(ch=>SYALPH.includes(ch))?c:null}
 function syFromText(t){t=String(t||'');const m=t.match(/#sync=([0-9A-Za-z-]+)/);return syClean(m?m[1]:t)}
@@ -1481,10 +1486,12 @@ function syQrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.
 const syLink=c=>location.origin+location.pathname+'#sync='+c;
 function syncCard(){
   if(!sy.code)return`<div class="card" style="margin-bottom:22px"><h2>Synchronisation entre appareils</h2>
-    <p class="mut" style="margin:0 0 12px;font-size:15px">Un code personnel relie les appareils. Les données sont chiffrées avant l'envoi : sans le code, elles restent illisibles.</p>
+    <div id="lqr">${lk||!lkMob?'':'<button class="b" data-a="lkshow">Afficher un QR code à scanner</button>'}</div>
+    <p class="mut" style="margin:14px 0 12px;font-size:15px">Un code personnel relie les appareils. Les données sont chiffrées avant l'envoi : sans le code, elles restent illisibles.</p>
     <div class="row" style="margin-bottom:10px"><button class="b pri" data-a="sycreate">Créer un code</button></div>
     <div class="row" style="flex-wrap:nowrap"><input id="sycode" placeholder="Code existant : XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b" data-a="syjoin">Valider</button></div>
     <p class="mut" style="margin:8px 0 0;font-size:14px">Ou scanner le QR code d'un autre appareil avec l'outil Scanner QR.</p></div>`;
+  if(TMP)return`<div class="card" style="margin-bottom:22px"><h2>Session temporaire</h2><p style="margin:0 0 12px;font-size:15px">${syErr?`<span class="warnt" style="margin:0">${esc(syErr)}</span>`:'<span class="mut">Les changements sont synchronisés. Tout s\'efface de cet ordinateur à la fermeture de l\'onglet, ou après 2 h sans activité.</span>'}</p><div class="row"><button class="b pri" data-a="tmpend">Terminer la session</button><button class="b" data-a="synow">Synchroniser maintenant</button></div></div>`;
   const when=sy.last?new Date(sy.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'jamais';
   return`<div class="card" style="margin-bottom:22px"><h2>Synchronisation active</h2>
     <p style="margin:0 0 10px;font-size:15px">${syErr&&syErr!=='absent'?`<span class="warnt" style="margin:0">${esc(syErr)}</span>`:`<span class="mut">Dernière synchronisation : ${esc(when)}</span>`}</p>
@@ -1492,6 +1499,34 @@ function syncCard(){
       <p class="mut" style="margin:6px 0 0;font-size:14px;max-width:30ch">Code à conserver (ou une capture du QR code) : sans lui, les données sont irrécupérables.</p></div></div>`:''}
     <div class="row"><button class="b" data-a="syshow">${syShow?'Masquer le code':'Afficher le code'}</button><button class="b" data-a="synow">Synchroniser maintenant</button><button class="b" data-a="syoff">Arrêter sur cet appareil</button><button class="b dan" data-a="sydel">Effacer du serveur</button></div></div>`;
 }
+/* --- relier un appareil : il affiche un QR code, scanné avec un appareil qui possède le code ---
+   Le QR contient une clé publique ; le code revient chiffré pour elle, le serveur ne peut pas le lire. */
+let lk=null,lkT=0,lkT0=0,lkBusy=false;const lkMob=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900;
+const lkU=b=>syB64(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),lkUn=x=>syUnB64(x.replace(/-/g,'+').replace(/_/g,'/')),lkNum=id=>pad(parseInt(id.slice(0,6),16)%100);
+async function lkKey(priv,pub,id){const p=await crypto.subtle.importKey('raw',pub,{name:'ECDH',namedCurve:'P-256'},false,[]),b=await crypto.subtle.deriveBits({name:'ECDH',public:p},priv,256),h=await crypto.subtle.importKey('raw',b,'HKDF',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new TextEncoder().encode(id),info:new TextEncoder().encode('trousse-lien')},h,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const lkGen=()=>crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']),lkOn=()=>$('#v-sauvegarde').classList.contains('on')&&!sy.code;
+function lkStop(){clearTimeout(lkT);lk=null}
+async function lkNew(){clearTimeout(lkT);if(lkBusy)return;lkBusy=true;try{await loadQrGen();const k=await lkGen(),id=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join(''),pub=new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey));
+    lk={id,k:k.privateKey,url:location.origin+location.pathname+'#lier='+id+'.'+lkU(pub),fin:Date.now()+165e3};lkDraw();lkPoll()}catch(e){lk=null}finally{lkBusy=false}}
+function lkDraw(){const el=$('#lqr');if(!el||!lk)return;el.innerHTML=lk.off?'<button class="b" data-a="lkshow">Afficher un QR code à scanner</button>':`<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center"><div style="line-height:0;border-radius:14px;overflow:hidden">${syQrSvg(lk.url).replace('QR code du code de synchronisation','QR code à scanner pour relier cet appareil')}</div><div style="flex:1 1 200px"><div style="font-size:40px;font-weight:700;line-height:1.1">${lkNum(lk.id)}</div><p style="margin:6px 0 0;font-size:15px;max-width:34ch">Scanner avec un téléphone déjà synchronisé : le même numéro doit s'y afficher.</p></div></div>`}
+function lkPoll(){clearTimeout(lkT);lkT=setTimeout(async()=>{if(!lk||!lkOn())return lkStop();if(document.hidden)return lkPoll();
+    if(Date.now()-lkT0>9e5){lk={off:1};return lkDraw()}if(Date.now()>lk.fin)return lkNew();const c=lk;
+    try{const r=await fetch(SYNC+'?lien='+c.id,{cache:'no-store'});if(lk!==c)return;if(r.ok){const j=JSON.parse(atob((await r.json()).c)),o=await syDec(await lkKey(c.k,lkUn(j.p),c.id),j.d),code=syClean(o.code);if(!code)throw 0;lkStop();return o.tmp?tmpStart(code):syJoin(code)}}catch(e){if(lk!==c)return}
+    lkPoll()},1500)}
+function tmpStart(code){try{sessionStorage.clear();sessionStorage.setItem('trousse-temp','1');sessionStorage.setItem('trousse-vu',String(Date.now()));sessionStorage.setItem('trousse-sync',JSON.stringify({code,partT:{},last:0}))}catch(e){return toast('Session temporaire impossible dans ce navigateur')}
+  history.replaceState(null,'',location.pathname+'#accueil');location.reload()}
+async function tmpEnd(){if(sy.code){await syncNow();if(syErr&&!await ask("La dernière synchronisation a échoué : les derniers changements seraient perdus. Terminer quand même ?",'Terminer',true))return}tmpWipe()}
+function tmpWipe(){TMP=true;sy.code=null;clearTimeout(syTimer);try{sessionStorage.clear()}catch(e){}history.replaceState(null,'',location.pathname+'#accueil');location.reload()}
+if(TMP){let vu=0;const act=()=>{const n=Date.now();if(n-vu>2e4){vu=n;try{sessionStorage.setItem('trousse-vu',String(n))}catch(e){}}};['pointerdown','keydown','wheel'].forEach(e=>window.addEventListener(e,act,{passive:true}));
+  setInterval(async()=>{let l=0;try{l=+sessionStorage.getItem('trousse-vu')||0}catch(e){}if(Date.now()-l>TMPMAX){await syncNow();tmpWipe()}},3e4);
+  const b=document.createElement('div');b.className='tmpb';b.innerHTML='<span>Session temporaire</span><button type="button" class="b">Terminer</button>';b.querySelector('button').onclick=tmpEnd;$('#v-accueil').appendChild(b)}
+async function lkGive(x){const m=/^([0-9a-f]{24})\.([A-Za-z0-9_-]{87})$/.exec(x);if(!m)return toast('QR code non reconnu');if(!sy.code||TMP)return toast("Cet appareil n'a pas de code de synchronisation");
+  const v=await new Promise(res=>{openDlg(`<h2 style="margin:0;font-size:20px">Relier l'appareil ?</h2><p style="margin:0">Vérifier que l'autre écran affiche bien ce numéro :</p><div style="font-size:52px;font-weight:700;line-height:1;text-align:center">${lkNum(m[1])}</div>
+    <button class="b pri" data-r="2">Ordinateur du lycée, pour cette session</button><p class="mut" style="margin:-6px 0 0;font-size:14px">Tout s'efface à la fermeture de l'onglet, ou après 2 h sans activité.</p><button class="b" data-r="1">Appareil personnel, durablement</button><button class="b" data-r="0">Annuler</button>`);dlgRes=res});
+  if(!v)return;toast('Connexion…');await syncNow();if(syErr)return toast(syErr==='absent'?'Code inconnu':'Connexion impossible pour le moment');
+  try{const k=await lkGen(),pub=new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey)),d=await syEnc(await lkKey(k.privateKey,lkUn(m[2]),m[1]),{code:sy.code,tmp:v===2});
+    const r=await fetch(SYNC+'?lien='+m[1],{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:btoa(JSON.stringify({p:lkU(pub),d}))})});if(!r.ok)throw 0;toast('Appareil relié')}catch(e){toast('Connexion impossible pour le moment')}}
 async function syJoin(c){
   if(!c){toast('Code invalide');return}
   if(hasData()&&!await ask("Les données de cet appareil vont être remplacées par celles liées à ce code. Continuer ?",'Continuer'))return;
@@ -1501,6 +1536,7 @@ async function syJoin(c){
 }
 $('#v-sauvegarde').addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t||!SYNC)return;const a=t.dataset.a;
   if(a==='sycreate'){sy={code:syNew(),partT:{},last:0};const now=Date.now();PARTS.forEach(p=>sy.partT[p]=now);syKeyCache=null;syShow=true;sySave();renderBackup();await syncNow();return}
+  if(a==='lkshow'){lkT0=Date.now();return lkNew()}if(a==='tmpend')return tmpEnd();
   if(a==='syjoin')return syJoin(syFromText($('#sycode').value));
   if(a==='syshow'){syShow=!syShow;return renderBackup()}
   if(a==='synow'){await syncNow();toast(syErr?'Échec de la synchronisation':'Synchronisé');return}
@@ -1862,6 +1898,7 @@ const GDT={correction:'Correction',tirage:'Tirage au sort',horloge:'Horloge',cal
 function route(){
   applyTheme();
   if(SYNC&&location.hash.startsWith('#sync=')){const c=syFromText(location.hash);history.replaceState(null,'',location.pathname+'#sauvegarde');if(c)setTimeout(()=>syJoin(c),50)}
+  if(SYNC&&location.hash.startsWith('#lier=')){const x=location.hash.slice(6);history.replaceState(null,'',location.pathname+'#accueil');setTimeout(()=>lkGive(x),50)}
   const h=location.hash.slice(1),t=TABS.includes(h)?h:'accueil';
   if(t!=='horloge')clearInterval(clkT);if(t!=='qr'){stopCam();qrRes=null}if(t!=='scan')scStop();if(t!=='accueil')mEd=false;
   if(t==='agenda'&&document.body.dataset.mode!=='agenda')agOpen();
@@ -1884,7 +1921,7 @@ setInterval(()=>{if($('#ov').classList.contains('on'))return;
   if($('#v-plan').classList.contains('on')){if(!shw)renderShow();return}
   if(!auto||sel||!$('#v-modifier').classList.contains('on'))return;const b=ctx.slotId+ctx.status;setCtxFromNow();if(ctx.slotId+ctx.status!==b)renderPlan()},30000);
 
-loadLocal();normalize();setCtxFromNow();route();setSt('Enregistré sur cet appareil');
+loadLocal();normalize();setCtxFromNow();route();setSt(TMP?'Session temporaire':'Enregistré sur cet appareil');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});if(SYNC&&sy.code)syncNow();
 }

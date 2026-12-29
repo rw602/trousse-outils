@@ -12,6 +12,8 @@ Adresse : https://wagnez.alwaysdata.net/trousse/
 - Synchronisation facultative entre appareils par **code personnel** (Configuration > Sauvegarde) :
   les données sont chiffrées sur l'appareil (AES-GCM, clé dérivée du code) avant l'envoi ;
   le serveur (`sync.php`) ne stocke que des blocs illisibles, rangés hors du dossier du site.
+- Un appareil se relie aussi en affichant un QR code à scanner avec un téléphone déjà synchronisé (code transmis chiffré, ECDH + AES-GCM).
+  Sur un ordinateur partagé, une session temporaire ne garde rien après la fermeture de l'onglet ou 2 h sans activité.
 - Chaque personne crée son propre code : ses données sont séparées de celles des autres.
 
 ## Hébergement (alwaysdata)

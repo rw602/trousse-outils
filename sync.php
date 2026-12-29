@@ -25,6 +25,28 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method === 'OPTIONS') { http_response_code(204); exit; }
 if (isset($_GET['ping'])) reply(200, ['ok' => true]);
 
+// Relier un appareil : boîte de passage à usage unique, effacée dès sa lecture ou après 3 minutes.
+// Son contenu est chiffré pour l'appareil qui affiche le QR code ; le serveur ne peut pas le lire.
+if (isset($_GET['lien'])) {
+    $l = $_GET['lien'];
+    if (!is_string($l) || !preg_match('/^[0-9a-f]{24}$/', $l)) reply(400, ['error' => 'lien']);
+    $d = dirname(__DIR__) . '/trousse-data/liens';
+    if (!is_dir($d) && !@mkdir($d, 0700, true)) reply(500, ['error' => 'stockage']);
+    $f = "$d/$l.json";
+    if ($method === 'GET') {
+        $p = "$f." . bin2hex(random_bytes(4)) . '.lu';
+        if (!is_file($f) || filemtime($f) < time() - 180 || !@rename($f, $p)) reply(404, ['error' => 'absent']);
+        $c = file_get_contents($p); @unlink($p); echo $c; exit;
+    }
+    if ($method !== 'PUT') reply(405, ['error' => 'méthode']);
+    foreach (glob("$d/*") ?: [] as $x) if (@filemtime($x) < time() - 180) @unlink($x);
+    $j = json_decode(file_get_contents('php://input', false, null, 0, 4001), true);
+    if (!is_array($j) || !is_string($j['c'] ?? null) || !preg_match('/^[A-Za-z0-9+\/=]{1,3000}$/', $j['c'])) reply(400, ['error' => 'format']);
+    if (count(glob("$d/*") ?: []) > 100) reply(429, ['error' => 'plein']);
+    $h = @fopen($f, 'x'); if (!$h) reply(409, ['error' => 'déjà']);
+    fwrite($h, json_encode(['c' => $j['c']])); fclose($h); reply(200, ['ok' => true]);
+}
+
 $id = $_GET['id'] ?? '';
 if (!is_string($id) || !preg_match('/^[0-9a-f]{64}$/', $id)) reply(400, ['error' => 'id']);
 
