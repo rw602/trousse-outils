@@ -119,6 +119,11 @@ body.pres .top{display:none}
 <style>
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.back{align-self:flex-start;color:var(--board);font-weight:700;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+#crsum.pop{animation:pop .18s ease-out}@keyframes pop{from{transform:scale(1.08)}to{transform:scale(1)}}
+.ppad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pk{min-height:64px;border:0;border-radius:16px;background:var(--pan);color:var(--ink);font:inherit;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation}
+.pk:active{background:var(--board);color:#fff}
 </style>
 <section class="view" id="v-accueil"><div class="menu"><h1 class="sr">Trousse à outils</h1>
   <a class="tile" data-k="plan" href="#plan"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M192,80v96H104a32,32,0,1,0-32-32H64V80Z" opacity="0.2"/><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM80,144a24,24,0,1,1,24,24A24,24,0,0,1,80,144Zm136,56H159.43a64.39,64.39,0,0,0-28.83-26.16,40,40,0,1,0-53.2,0A64.39,64.39,0,0,0,48.57,200H40V56H216ZM56,96V80a8,8,0,0,1,8-8H192a8,8,0,0,1,8,8v96a8,8,0,0,1-8,8H176a8,8,0,0,1,0-16h8V88H72v8a8,8,0,0,1-16,0Z"/></svg>Plans</a>
@@ -527,6 +532,7 @@ body.md #toast{border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 body.md :is(#tname,#ares,#crsum){color:var(--acc)}
 body.md .ordl svg{color:var(--acc)}
 body.md .call .b{margin-top:10px}
+body.md .crl.on small,body.md .on small,body.md .on .mut{color:inherit;opacity:.85}
 /* menu principal */
 .menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:150px;gap:14px;max-width:760px;margin:0 auto;min-height:calc(100dvh - 90px);align-content:center}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:10px 6px;border-radius:24px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;line-height:1.2;letter-spacing:-.01em;box-shadow:0 1px 2px rgba(16,40,28,.05),0 4px 16px rgba(16,40,28,.05);transition:transform .12s;-webkit-tap-highlight-color:transparent;
